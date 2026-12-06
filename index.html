@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; form-action 'none'; base-uri 'none';">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CALC ONE">
+<link rel="icon" type="image/png" href="all-calc-icon-A-1024x1024.png">
+<link rel="apple-touch-icon" href="all-calc-icon-A-1024x1024.png">
+<title>CALC ONE｜オールインワン計算アプリ</title>
+<style>
+:root{
+  --bg:#0f172a; --bg2:#1e293b; --card:#1e293b; --line:#334155; --txt:#f1f5f9; --sub:#94a3b8;
+  --acc:#38bdf8; --acc2:#6366f1; --ok:#34d399; --warn:#fb923c; --err:#f87171; --key:#334155; --op:#4f46e5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;}
+body{min-height:100vh;min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+button{font-family:inherit;cursor:pointer;color:inherit;border:0}
+button:active{transform:scale(.97)}
+.app{max-width:720px;margin:0 auto;padding:0 16px 40px;}
+.screen{display:none;animation:fade .2s}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+[hidden]{display:none !important}
+
+/* title */
+.title-wrap{padding-top:28px;text-align:center}
+.logo-icon{width:96px;height:96px;margin:0 auto 14px;border-radius:26px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;
+  font-size:52px;box-shadow:0 10px 30px rgba(56,189,248,.35)}
+.logo{font-size:34px;font-weight:900;letter-spacing:.08em;margin:0;
+  background:linear-gradient(90deg,var(--acc),#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.catch{color:var(--sub);margin:6px 0 24px;font-size:14px}
+.menu{display:grid;gap:12px}
+.menu-btn{display:flex;align-items:center;gap:16px;width:100%;padding:18px 18px;border-radius:20px;text-align:left;
+  background:var(--card);border:1px solid var(--line);transition:border-color .15s,background .15s}
+.menu-btn:hover{border-color:var(--acc);background:#243349}
+.menu-ico{font-size:34px;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;
+  background:linear-gradient(135deg,rgba(56,189,248,.2),rgba(99,102,241,.25))}
+.menu-main{font-size:20px;font-weight:800;display:block}
+.menu-sub{font-size:12.5px;color:var(--sub);display:block;margin-top:2px}
+.menu-arrow{margin-left:auto;color:var(--sub);font-size:22px}
+.foot{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+
+/* header */
+.head{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.head h2{margin:0;font-size:20px}
+
+/* tabs */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.tabs button{flex:none;padding:10px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+.tabs button.active{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.domain{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.domain button{padding:14px;border-radius:14px;font-size:18px;font-weight:800;background:var(--card);border:2px solid var(--line)}
+.domain button.active{border-color:var(--acc);background:#243349}
+
+/* panels & forms */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{margin:0 0 6px;font-size:18px}
+.eq{font-size:20px;font-weight:800;color:var(--acc);margin:4px 0 8px;word-break:break-word}
+.note{font-size:12.5px;color:var(--sub);margin:4px 0 10px;line-height:1.5}
+.row{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.row>label,.row>.lab{flex:0 0 120px;font-size:14px;color:var(--sub);font-weight:600}
+.row .unit{flex:none;min-width:48px;font-size:13px;color:var(--sub)}
+input,select{font-family:inherit;font-size:16px;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc);border-color:transparent}
+.row input,.row select{flex:1 1 90px}
+input[type=date],input[type=time]{color-scheme:dark}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:110px;padding:14px;border-radius:14px;font-size:16px;font-weight:800;background:var(--key)}
+.btn.main{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn.small{flex:none;min-width:0;padding:10px 14px;font-size:14px}
+.result{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);min-height:20px;font-size:16px;line-height:1.7;display:none}
+.result.show{display:block}
+.result.err{border-color:var(--err);color:var(--err)}
+.result .big{white-space:pre-line;font-size:24px;font-weight:900;color:var(--ok);word-break:break-all}
+.result .ln{word-break:break-all}
+.seg{display:flex;gap:6px;flex:1 1 180px}
+.seg button{flex:1;padding:12px 8px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:700}
+.seg button.active{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff}
+.vgrid{display:grid;grid-template-columns:auto repeat(3,1fr);gap:8px;align-items:center;margin:8px 0}
+.vgrid .lab{font-weight:800;color:var(--acc)}
+.vgrid input{width:100%}
+
+/* calculator */
+.calc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+.disp{background:var(--bg);border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:right;min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.disp .ex{font-size:18px;color:var(--sub);word-break:break-all;min-height:24px;max-height:70px;overflow-y:auto}
+.disp .rs{font-size:38px;font-weight:800;word-break:break-all;line-height:1.2;min-height:46px}
+.disp .an{font-size:12px;color:var(--sub);margin-top:2px}
+.keys{display:grid;gap:8px}
+.keys.c4{grid-template-columns:repeat(4,1fr)}
+.keys.c5{grid-template-columns:repeat(5,1fr)}
+.key{padding:0;height:56px;border-radius:14px;background:var(--key);font-size:20px;font-weight:700;user-select:none}
+.keys.c5 .key{font-size:16px;height:50px}
+.key.op{background:var(--op);color:#fff}
+.key.fn{background:#27364d;color:#bae6fd}
+.key.ac{background:#7f1d1d;color:#fecaca}
+.key.eq{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.anglebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.anglebar .seg{flex:0 0 160px}
+.anglebar span{font-size:13px;color:var(--sub)}
+
+/* graph */
+#g-canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:14px;background:#0b1220;touch-action:none;cursor:grab;border:1px solid var(--line)}
+.gtools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.gtools .btn{min-width:60px}
+.range{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.range label{font-size:11px;color:var(--sub);display:block}
+.range input{width:100%;padding:8px}
+.leg{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-top:4px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+
+.tabs.wrap{flex-wrap:wrap;overflow:visible}
+.tabs.wrap button{padding:8px 12px;font-size:13px}
+.coefs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.coefs label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px;text-align:center}
+.coefs input,.sgrid input{width:100%;text-align:center}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0}
+.sgrid .h{font-size:12px;color:var(--sub);text-align:center}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.presets button{padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:700}
+.qkeys{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.qkeys button{padding:8px 11px;border-radius:10px;background:#27364d;color:#bae6fd;font-size:14px;font-weight:700;min-width:40px}
+.qkeys button.qac{background:#7f1d1d;color:#fecaca}
+.tabs-hidden{display:none !important}
+.picker{width:100%;padding:14px;font-size:17px;font-weight:700;border-radius:14px;margin:2px 0 10px;background:var(--card);border:2px solid var(--acc);color:var(--txt)}
+.sres{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sres b{display:block;font-size:15px}
+.sres span{font-size:12.5px;color:var(--sub);word-break:break-all}
+/* history */
+.hbar{display:flex;gap:8px;margin-bottom:10px}
+.hbar select{flex:1}
+.hlist{display:grid;gap:10px}
+.hitem{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.hmain{flex:1;min-width:0;text-align:left;background:none;padding:0}
+.hmode{font-size:11.5px;color:var(--acc);font-weight:700}
+.hexp{font-size:14px;color:var(--sub);word-break:break-all;margin:2px 0}
+.hres{font-size:19px;font-weight:800;word-break:break-all}
+.htime{font-size:11px;color:var(--sub)}
+.hside{display:flex;flex-direction:column;gap:6px}
+.hside button{background:var(--key);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#0b1220;border:1px solid var(--acc);color:var(--txt);padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:99;font-size:14px;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:700px){
+  .key{height:62px}.keys.c5 .key{height:54px}
+  .app{padding-bottom:60px}
+}
+@media(max-width:380px){
+  .keys.c5 .key{font-size:14px}.disp .rs{font-size:32px}.row>label,.row>.lab{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ============ タイトル ============ -->
+<section id="title" class="screen active">
+  <div class="title-wrap">
+    <div class="logo-icon"><img src="all-calc-icon-A-1024x1024.png" alt="CALC ONE" style="width:100%;height:100%;object-fit:cover;border-radius:26px"></div>
+    <h1 class="logo">CALC ONE</h1>
+    <p class="catch">ひとつあれば、ぜんぶ計算できる。<br>電卓・関数・理科・暮らしの計算をこれ1本で</p>
+  </div>
+  <div class="menu">
+    <button class="menu-btn" data-go="basic"><span class="menu-ico">🔢</span><span><span class="menu-main">普通の電卓</span><span class="menu-sub">四則演算・前の答え(Ans)をそのまま利用</span></span><span class="menu-arrow">›</span></button>
+    <button class="menu-btn" data-go="sci"><span class="menu-ico">📐</span><span><span class="menu-main">関数電卓</span><span class="menu-sub">三角関数・2次方程式・グラフ・ベクトル</span></span><span class="menu-arrow">›</span></button>
+    <button class="menu-btn" data-go="science"><span class="menu-ico">🧪</span><span><span class="menu-main">理科</span><span class="menu-sub">化学・物理の公式を穴埋めで計算</span></span><span class="menu-arrow">›</span></button>
+    <button class="menu-btn" data-go="daily"><span class="menu-ico">🛒</span><span><span class="menu-main">日常の計算</span><span class="menu-sub">割引・割り勘・税・時給・日数など</span></span><span class="menu-arrow">›</span></button>
+    <button class="menu-btn" data-go="history"><span class="menu-ico">🕘</span><span><span class="menu-main">履歴</span><span class="menu-sub">過去の計算をタップで再利用</span></span><span class="menu-arrow">›</span></button>
+  </div>
+  <div class="foot">計算結果はこの端末のブラウザ内にのみ保存されます</div>
+</section>
+
+<!-- ============ 普通の電卓 ============ -->
+<section id="basic" class="screen">
+  <div class="head"><button class="back" data-go="title">← タイトル</button><h2>🔢 普通の電卓</h2></div>
+  <div class="calc">
+    <div class="disp"><div class="ex" id="b-ex"></div><div class="rs" id="b-rs">0</div><div class="an" id="b-an"></div></div>
+    <div class="keys c4" id="b-keys"></div>
+  </div>
+</section>
+
+<!-- ============ 関数電卓 ============ -->
+<section id="sci" class="screen">
+  <div class="head"><button class="back" data-go="title">← タイトル</button><h2>📐 関数電卓</h2></div>
+  <div class="tabs wrap" data-group="sci">
+    <button data-target="s-calc" class="active">関数電卓</button>
+    <button data-target="s-quad">2次関数・方程式</button>
+    <button data-target="s-graph">グラフ</button>
+    <button data-target="s-vec">ベクトル</button>
+    <button data-target="s-cubic">3次方程式</button>
+    <button data-target="s-sys">連立方程式</button>
+    <button data-target="s-seq">数列</button>
+    <button data-target="s-comb">順列・組合せ</button>
+    <button data-target="s-calculus">微分・積分</button>
+    <button data-target="s-tri">三角形</button>
+    <button data-target="s-stat">統計</button>
+    <button data-target="s-base">進数変換</button>
+    <button data-target="s-log">底指定log</button>
+  </div>
+
+  <div class="panel" id="s-calc" data-group="sci" style="padding:12px">
+    <div class="anglebar"><span>角度の単位</span>
+      <div class="seg" id="s-angle"><button data-v="deg" class="active">度(°)</button><button data-v="rad">ラジアン</button></div></div>
+    <div class="calc" style="padding:10px;border:0;background:transparent">
+      <div class="disp"><div class="ex" id="s-ex"></div><div class="rs" id="s-rs">0</div><div class="an" id="s-an"></div></div>
+      <div class="keys c5" id="s-keys"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="s-quad" data-group="sci" hidden>
+    <h3>2次関数・2次方程式</h3>
+    <div class="eq">y = [a]x² + [b]x + [c]</div>
+    <div class="note">係数だけを入力。解の公式・判別式・頂点・平方完成を計算します（a=0のときは1次方程式）。</div>
+    <div class="row" style="flex-wrap:nowrap;align-items:center">
+      <input id="q-a" inputmode="text" placeholder="a" value="1" style="text-align:center"><span>x² +</span>
+      <input id="q-b" inputmode="text" placeholder="b" value="-3" style="text-align:center"><span>x +</span>
+      <input id="q-c" inputmode="text" placeholder="c" value="2" style="text-align:center">
+    </div>
+    <div class="btns"><button class="btn main" data-run="s-quad">計算</button><button class="btn" id="q-graph">グラフで見る</button></div>
+    <div class="result" id="r-s-quad"></div>
+  </div>
+
+  <div class="panel" id="s-graph" data-group="sci" hidden>
+    <h3>グラフ y = f(x)</h3>
+    <div class="row"><label style="flex-basis:60px">y₁ =</label><input id="g-f1" inputmode="text" value="x^2-2" placeholder="例: x^2-2, sin(x), 2x+1"></div>
+    <div class="row"><label style="flex-basis:60px">y₂ =</label><input id="g-f2" inputmode="text" value="" placeholder="(任意) 2つ目の関数"></div>
+    <div class="qkeys" data-qfor="g-f1,g-f2"></div>
+    <div class="row"><label style="flex-basis:60px">三角関数</label>
+      <div class="seg" id="g-angle"><button data-v="rad" class="active">ラジアン</button><button data-v="deg">度(°)</button></div></div>
+    <div class="note">使える記法: + − × ÷ ^ ( ) sin cos tan asin acos atan log ln √ abs π e。「2x」のように省略した掛け算もOK。ドラッグで移動、ホイール/ボタンで拡大縮小。</div>
+    <div class="note" style="margin-bottom:2px">よく使う関数（タップで描画）</div>
+    <div class="presets" id="g-presets">
+      <button data-p="x">y=x</button><button data-p="x^2">x²</button><button data-p="x^3">x³</button><button data-p="abs(x)">|x|</button>
+      <button data-p="√(x)">√x</button><button data-p="1/x">1/x</button><button data-p="2^x">2ˣ</button><button data-p="log(x)">log x</button>
+      <button data-p="ln(x)">ln x</button><button data-p="sin(x)">sin</button><button data-p="cos(x)">cos</button><button data-p="tan(x)">tan</button>
+    </div>
+    <div class="btns" style="margin-top:6px"><button class="btn main" data-run="s-graph">描画</button></div>
+    <div class="result" id="r-s-graph"></div>
+    <div class="gtools">
+      <button class="btn small" id="g-reset" style="flex:1;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff">🔄 元の位置に戻す（±10）</button>
+      <button class="btn small" id="g-zin">＋</button><button class="btn small" id="g-zout">－</button>
+    </div>
+    <canvas id="g-canvas"></canvas>
+    <div class="leg"><span><i style="background:#38bdf8"></i>y₁</span><span><i style="background:#fb923c"></i>y₂</span></div>
+    <div class="range">
+      <div><label>x最小</label><input id="g-xmin" inputmode="text" value="-10"></div>
+      <div><label>x最大</label><input id="g-xmax" inputmode="text" value="10"></div>
+      <div><label>y最小</label><input id="g-ymin" inputmode="text" value="-10"></div>
+      <div><label>y最大</label><input id="g-ymax" inputmode="text" value="10"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="s-vec" data-group="sci" hidden>
+    <h3>ベクトル計算</h3>
+    <div class="row"><label style="flex-basis:80px">次元</label>
+      <select id="v-dim"><option value="2">平面（2次元）</option><option value="3">空間（3次元）</option></select></div>
+    <div class="vgrid"><span></span><span class="note" style="margin:0;text-align:center">x</span><span class="note" style="margin:0;text-align:center">y</span><span class="note v3" style="margin:0;text-align:center">z</span></div>
+    <div class="vgrid"><span class="lab">→a =</span><input id="v-ax" inputmode="text" value="3"><input id="v-ay" inputmode="text" value="4"><input id="v-az" class="v3" inputmode="text" value="0"></div>
+    <div class="vgrid"><span class="lab">→b =</span><input id="v-bx" inputmode="text" value="1"><input id="v-by" inputmode="text" value="2"><input id="v-bz" class="v3" inputmode="text" value="0"></div>
+    <div class="note">和・差・大きさ・内積・cosθ・なす角（空間では外積も）を一度に計算します。</div>
+    <div class="btns"><button class="btn main" data-run="s-vec">計算</button><button class="btn" data-clear="s-vec">クリア</button></div>
+    <div class="result" id="r-s-vec"></div>
+  </div>
+
+  <div class="panel" id="s-cubic" data-group="sci" hidden>
+    <h3>3次方程式</h3>
+    <div class="eq">[a]x³ + [b]x² + [c]x + [d] = 0</div>
+    <div class="note">係数だけを入力。実数解・虚数解をすべて求めます（既定は (x−1)(x−2)(x−3)）。</div>
+    <div class="coefs">
+      <div><label>x³</label><input id="c3-a" inputmode="text" value="1"></div>
+      <div><label>x²</label><input id="c3-b" inputmode="text" value="-6"></div>
+      <div><label>x</label><input id="c3-c" inputmode="text" value="11"></div>
+      <div><label>定数</label><input id="c3-d" inputmode="text" value="-6"></div>
+    </div>
+    <div class="btns"><button class="btn main" data-run="s-cubic">計算</button><button class="btn" id="c3-graph">グラフで見る</button></div>
+    <div class="result" id="r-s-cubic"></div>
+  </div>
+
+  <div class="panel" id="s-sys" data-group="sci" hidden>
+    <h3>連立1次方程式</h3>
+    <div class="row"><label>未知数の数</label><select id="sy-n"><option value="2">2元（x, y）</option><option value="3">3元（x, y, z）</option></select></div>
+    <div class="note">[ ]x + [ ]y + [ ]z = [ 定数 ] の係数を入力します。</div>
+    <div class="sgrid"><span class="h">x</span><span class="h">y</span><span class="h s3">z</span><span class="h">＝ 定数</span></div>
+    <div class="sgrid"><input id="sy-11" inputmode="text" value="2"><input id="sy-12" inputmode="text" value="1"><input class="s3" id="sy-13" inputmode="text" value="0"><input id="sy-14" inputmode="text" value="5"></div>
+    <div class="sgrid"><input id="sy-21" inputmode="text" value="1"><input id="sy-22" inputmode="text" value="-1"><input class="s3" id="sy-23" inputmode="text" value="0"><input id="sy-24" inputmode="text" value="1"></div>
+    <div class="sgrid s3"><input class="s3" id="sy-31" inputmode="text" value="0"><input class="s3" id="sy-32" inputmode="text" value="0"><input class="s3" id="sy-33" inputmode="text" value="1"><input class="s3" id="sy-34" inputmode="text" value="0"></div>
+    <div class="btns"><button class="btn main" data-run="s-sys">解く</button></div>
+    <div class="result" id="r-s-sys"></div>
+  </div>
+
+  <div class="panel" id="s-seq" data-group="sci" hidden>
+    <h3>数列（等差・等比）</h3>
+    <div class="row"><label>種類</label><select id="sq-type"><option value="a">等差数列</option><option value="g">等比数列</option></select></div>
+    <div class="row"><label>初項 a₁</label><input id="sq-a" inputmode="text" placeholder="例: 3"></div>
+    <div class="row"><label>公差 d / 公比 r</label><input id="sq-d" inputmode="text" placeholder="例: 2"></div>
+    <div class="row"><label>項数 n</label><input id="sq-n" inputmode="numeric" placeholder="例: 10"></div>
+    <div class="btns"><button class="btn main" data-run="s-seq">計算</button><button class="btn" data-clear="s-seq">クリア</button></div>
+    <div class="result" id="r-s-seq"></div>
+  </div>
+
+  <div class="panel" id="s-comb" data-group="sci" hidden>
+    <h3>順列・組合せ・階乗</h3>
+    <div class="row"><label>n</label><input id="cb-n" inputmode="numeric" placeholder="例: 10"></div>
+    <div class="row"><label>r</label><input id="cb-r" inputmode="numeric" placeholder="例: 3"></div>
+    <div class="note">nPr・nCr・nΠr（重複順列）・nHr（重複組合せ）・n! を厳密な整数で計算します（n・r は1000以下）。</div>
+    <div class="btns"><button class="btn main" data-run="s-comb">計算</button><button class="btn" data-clear="s-comb">クリア</button></div>
+    <div class="result" id="r-s-comb"></div>
+  </div>
+
+  <div class="panel" id="s-calculus" data-group="sci" hidden>
+    <h3>微分・定積分（数値計算）</h3>
+    <div class="row"><label style="flex-basis:60px">f(x) =</label><input id="cl-f" inputmode="text" placeholder="例: x^3-2x, sin(x)"></div>
+    <div class="qkeys" data-qfor="cl-f"></div>
+    <div class="row"><label>x =（微分係数）</label><input id="cl-x0" inputmode="text" placeholder="f'(x) を求める点"></div>
+    <div class="row"><label>積分区間</label><input id="cl-a" inputmode="text" placeholder="下端 a"><input id="cl-b" inputmode="text" placeholder="上端 b"></div>
+    <div class="row"><label>三角関数</label><select id="cl-ang"><option value="rad">ラジアン</option><option value="deg">度(°)</option></select></div>
+    <div class="note">x の点だけ、または区間だけの入力でもOK。値は数値計算による近似です。</div>
+    <div class="btns"><button class="btn main" data-run="s-calculus">計算</button><button class="btn" data-clear="s-calculus">クリア</button></div>
+    <div class="result" id="r-s-calculus"></div>
+  </div>
+
+  <div class="panel" id="s-tri" data-group="sci" hidden>
+    <h3>三角形の計算（正弦・余弦定理）</h3>
+    <div class="row"><label>入力パターン</label><select id="tr-mode"><option value="sss">3辺 (a, b, c)</option><option value="sas">2辺と挟角 (a, b, 角C)</option></select></div>
+    <div class="row"><label>辺 a</label><input id="tr-a" inputmode="decimal" placeholder="例: 3"></div>
+    <div class="row"><label>辺 b</label><input id="tr-b" inputmode="decimal" placeholder="例: 4"></div>
+    <div class="row" id="tr-c-row"><label>辺 c</label><input id="tr-c" inputmode="decimal" placeholder="例: 5"></div>
+    <div class="row" id="tr-C-row" hidden><label>角 C（°）</label><input id="tr-C" inputmode="decimal" placeholder="例: 60"></div>
+    <div class="btns"><button class="btn main" data-run="s-tri">計算</button><button class="btn" data-clear="s-tri">クリア</button></div>
+    <div class="result" id="r-s-tri"></div>
+  </div>
+
+  <div class="panel" id="s-stat" data-group="sci" hidden>
+    <h3>統計計算</h3>
+    <div class="note">数値をカンマ（,）またはスペース区切りで入力してください。</div>
+    <div class="row"><input id="st-data" inputmode="text" placeholder="例: 10, 20, 30, 40, 50"></div>
+    <div class="btns"><button class="btn main" data-run="s-stat">計算</button><button class="btn" data-clear="s-stat">クリア</button></div>
+    <div class="result" id="r-s-stat"></div>
+  </div>
+
+  <div class="panel" id="s-base" data-group="sci" hidden>
+    <h3>進数変換（2・8・10・16進数）</h3>
+    <div class="row"><label>元の進数</label><select id="bs-from"><option value="10">10進数</option><option value="2">2進数</option><option value="8">8進数</option><option value="16">16進数</option></select></div>
+    <div class="row"><label>値（整数）</label><input id="bs-val" inputmode="text" placeholder="例: 255 / FF / 1010"></div>
+    <div class="btns"><button class="btn main" data-run="s-base">変換</button><button class="btn" data-clear="s-base">クリア</button></div>
+    <div class="result" id="r-s-base"></div>
+  </div>
+
+  <div class="panel" id="s-log" data-group="sci" hidden>
+    <h3>底を指定できる対数・累乗根</h3>
+    <div class="eq">logₐ(b) ／ ⁿ√x</div>
+    <div class="row"><label>底 a（または n）</label><input id="lg-a" inputmode="decimal" placeholder="例: 2"></div>
+    <div class="row"><label>真数 b（または x）</label><input id="lg-b" inputmode="decimal" placeholder="例: 8"></div>
+    <div class="btns"><button class="btn main" data-run="s-log">計算</button><button class="btn" data-clear="s-log">クリア</button></div>
+    <div class="result" id="r-s-log"></div>
+  </div>
+</section>
+
+<!-- ============ 理科 ============ -->
+<section id="science" class="screen">
+  <div class="head"><button class="back" data-go="title">← タイトル</button><h2>🧪 理科</h2></div>
+  <input id="sc-search" type="search" autocomplete="off" placeholder="🔍 公式を検索（例: オーム、pH、密度、万有引力）" style="width:100%;margin-bottom:8px">
+  <div class="hlist" id="sc-results" hidden style="margin-bottom:10px"></div>
+  <div class="domain" id="sc-domain">
+    <button data-v="chem" class="active">⚗️ 化学</button>
+    <button data-v="phys">⚡ 物理</button>
+  </div>
+  <div class="tabs wrap" id="sc-tabs-chem" data-group="science"></div>
+  <div class="tabs wrap" id="sc-tabs-phys" data-group="science" hidden></div>
+  <div class="qkeys" id="sc-qkeys" style="margin-top:2px"></div>
+  <div id="sc-panels"></div>
+</section>
+
+<!-- ============ 日常の計算 ============ -->
+<section id="daily" class="screen">
+  <div class="head"><button class="back" data-go="title">← タイトル</button><h2>🛒 日常の計算</h2></div>
+  <div class="tabs" data-group="daily">
+    <button data-target="d-discount" class="active">％OFF</button>
+    <button data-target="d-split">割り勘</button>
+    <button data-target="d-unit">単位変換</button>
+    <button data-target="d-shift">時間・シフト</button>
+    <button data-target="d-wage">時給</button>
+    <button data-target="d-tax">税込・税抜</button>
+    <button data-target="d-days">あと何日？</button>
+    <button data-target="d-point">ポイント還元</button>
+    <button data-target="d-era">和暦・年齢</button>
+    <button data-target="d-split2">傾斜割り勘</button>
+    <button data-target="d-gas">ガソリン代</button>
+    <button data-target="d-recipe">料理分量</button>
+    <button data-target="d-compound">複利・積立</button>
+  </div>
+
+  <div class="panel" id="d-discount" data-group="daily">
+    <h3>％OFF 割引計算</h3>
+    <div class="row"><label>定価</label><input id="d-disc-price" inputmode="decimal" placeholder="例: 3980"><span class="unit">円</span></div>
+    <div class="row"><label>割引率</label><input id="d-disc-off" inputmode="decimal" placeholder="例: 30"><span class="unit">％OFF</span></div>
+    <div class="row"><label>さらに(任意)</label><input id="d-disc-off2" inputmode="decimal" placeholder="重ねて割引"><span class="unit">％OFF</span></div>
+    <div class="row"><label>端数処理</label><select id="d-disc-rnd"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select></div>
+    <div class="btns"><button class="btn main" data-run="d-discount">計算</button><button class="btn" data-clear="d-discount">クリア</button></div>
+    <div class="result" id="r-d-discount"></div>
+  </div>
+
+  <div class="panel" id="d-split" data-group="daily" hidden>
+    <h3>割り勘計算</h3>
+    <div class="row"><label>合計金額</label><input id="d-sp-total" inputmode="decimal" placeholder="例: 12800"><span class="unit">円</span></div>
+    <div class="row"><label>人数</label><input id="d-sp-n" inputmode="numeric" placeholder="例: 5"><span class="unit">人</span></div>
+    <div class="row"><label>切り上げ単位</label><select id="d-sp-unit"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="1000">1000円</option></select></div>
+    <div class="note">1人あたりを選んだ単位で切り上げます（集めすぎた分は幹事の余りとして表示）。</div>
+    <div class="btns"><button class="btn main" data-run="d-split">計算</button><button class="btn" data-clear="d-split">クリア</button></div>
+    <div class="result" id="r-d-split"></div>
+  </div>
+
+  <div class="panel" id="d-unit" data-group="daily" hidden>
+    <h3>単位変換</h3>
+    <div class="row"><label>種類</label><select id="d-un-cat"></select></div>
+    <div class="row"><label>数値</label><input id="d-un-val" inputmode="text" placeholder="変換したい数値"></div>
+    <div class="row"><label>変換前</label><select id="d-un-from"></select></div>
+    <div class="row"><label>変換後</label><select id="d-un-to"></select><button class="btn small" id="d-un-swap">⇅</button></div>
+    <div class="btns"><button class="btn main" data-run="d-unit">変換</button><button class="btn" data-clear="d-unit">クリア</button></div>
+    <div class="result" id="r-d-unit"></div>
+  </div>
+
+  <div class="panel" id="d-shift" data-group="daily" hidden>
+    <h3>時間・シフト計算</h3>
+    <div class="row"><label>開始時刻</label><input id="d-sh-start" type="time" value="09:00"></div>
+    <div class="row"><label>終了時刻</label><input id="d-sh-end" type="time" value="18:00"></div>
+    <div class="row"><label>休憩</label><input id="d-sh-break" inputmode="numeric" value="60"><span class="unit">分</span></div>
+    <div class="note">終了が開始より前なら日またぎとして計算します。深夜(22:00〜翌5:00)の時間も表示します。</div>
+    <div class="btns"><button class="btn main" data-run="d-shift">計算</button><button class="btn" id="d-sh-send">⏱ 時給計算へ送る</button></div>
+    <div class="result" id="r-d-shift"></div>
+  </div>
+
+  <div class="panel" id="d-wage" data-group="daily" hidden>
+    <h3>時給計算</h3>
+    <div class="row"><label>時給</label><input id="d-wg-rate" inputmode="decimal" placeholder="例: 1200"><span class="unit">円</span></div>
+    <div class="row"><label>勤務時間</label><input id="d-wg-h" inputmode="numeric" placeholder="時間"><span class="unit">時間</span><input id="d-wg-m" inputmode="numeric" placeholder="分"><span class="unit">分</span></div>
+    <div class="row"><label>うち深夜</label><input id="d-wg-night" inputmode="numeric" placeholder="0"><span class="unit">分</span></div>
+    <div class="row"><label>勤務日数</label><input id="d-wg-days" inputmode="numeric" value="1"><span class="unit">日</span></div>
+    <div class="row"><label>交通費/日</label><input id="d-wg-trans" inputmode="decimal" value="0"><span class="unit">円</span></div>
+    <div class="note">深夜時間は25％割増で計算します。「時間・シフト」から取り込めます。</div>
+    <div class="btns"><button class="btn main" data-run="d-wage">計算</button><button class="btn" data-clear="d-wage">クリア</button></div>
+    <div class="result" id="r-d-wage"></div>
+  </div>
+
+  <div class="panel" id="d-tax" data-group="daily" hidden>
+    <h3>税込・税抜計算</h3>
+    <div class="row"><label>金額</label><input id="d-tx-amt" inputmode="decimal" placeholder="例: 1980"><span class="unit">円</span></div>
+    <div class="row"><label class="lab">税率</label>
+      <div class="seg" data-for="d-tx-rate"><button data-v="10">10％</button><button data-v="8">8％</button></div>
+      <input type="hidden" id="d-tx-rate" value="10"></div>
+    <div class="row"><label class="lab">計算方向</label>
+      <div class="seg" data-for="d-tx-dir"><button data-v="in">税抜→税込</button><button data-v="out">税込→税抜</button></div>
+      <input type="hidden" id="d-tx-dir" value="in"></div>
+    <div class="row"><label>端数処理</label><select id="d-tx-rnd"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select></div>
+    <div class="btns"><button class="btn main" data-run="d-tax">計算</button><button class="btn" data-clear="d-tax">クリア</button></div>
+    <div class="result" id="r-d-tax"></div>
+  </div>
+
+  <div class="panel" id="d-days" data-group="daily" hidden>
+    <h3>あと何日？</h3>
+    <div class="row"><label>起点日</label><input id="d-dy-base" type="date"><button class="btn small" id="d-dy-today">今日</button></div>
+    <div class="row"><label>指定日</label><input id="d-dy-target" type="date"></div>
+    <div class="btns"><button class="btn main" data-run="d-days">計算</button></div>
+    <div class="result" id="r-d-days"></div>
+  </div>
+
+  <div class="panel" id="d-point" data-group="daily" hidden>
+    <h3>ポイント還元・実質価格</h3>
+    <div class="row"><label>支払額</label><input id="d-pt-price" inputmode="decimal" placeholder="例: 10000"><span class="unit">円</span></div>
+    <div class="row"><label>還元率</label><input id="d-pt-rate" inputmode="decimal" placeholder="例: 5"><span class="unit">％</span></div>
+    <div class="row"><label>クーポン値引</label><input id="d-pt-coupon" inputmode="decimal" value="0"><span class="unit">円</span></div>
+    <div class="note">ポイントはクーポン値引後の金額に付与され、1ポイント未満は切り捨てとして計算します。</div>
+    <div class="btns"><button class="btn main" data-run="d-point">計算</button><button class="btn" data-clear="d-point">クリア</button></div>
+    <div class="result" id="r-d-point"></div>
+  </div>
+
+  <div class="panel" id="d-era" data-group="daily" hidden>
+    <h3>和暦 ⇔ 西暦・年齢・干支</h3>
+    <div class="row"><label>西暦（年）</label><input id="er-year" inputmode="numeric" placeholder="例: 2000"></div>
+    <div class="note">または和暦から変換：</div>
+    <div class="row"><label>元号</label><select id="er-gengo"><option value="">-- 西暦で入力 --</option><option value="令和">令和</option><option value="平成">平成</option><option value="昭和">昭和</option><option value="大正">大正</option><option value="明治">明治</option></select><input id="er-gyear" inputmode="numeric" placeholder="年（元年=1）"></div>
+    <div class="btns"><button class="btn main" data-run="d-era">変換</button><button class="btn" data-clear="d-era">クリア</button></div>
+    <div class="result" id="r-d-era"></div>
+  </div>
+
+  <div class="panel" id="d-split2" data-group="daily" hidden>
+    <h3>傾斜割り勘（多め・少なめ）</h3>
+    <div class="row"><label>合計金額</label><input id="sp2-total" inputmode="decimal" placeholder="例: 20000"><span class="unit">円</span></div>
+    <div class="row"><label>多めの人数</label><input id="sp2-nh" inputmode="numeric" value="1"><span class="unit">人</span><input id="sp2-rh" inputmode="decimal" value="1.5"><span class="unit">倍</span></div>
+    <div class="row"><label>普通の人数</label><input id="sp2-nm" inputmode="numeric" value="2"><span class="unit">人</span><span class="unit">1.0倍</span></div>
+    <div class="row"><label>少なめの人数</label><input id="sp2-nl" inputmode="numeric" value="1"><span class="unit">人</span><input id="sp2-rl" inputmode="decimal" value="0.7"><span class="unit">倍</span></div>
+    <div class="btns"><button class="btn main" data-run="d-split2">計算</button><button class="btn" data-clear="d-split2">クリア</button></div>
+    <div class="result" id="r-d-split2"></div>
+  </div>
+
+  <div class="panel" id="d-gas" data-group="daily" hidden>
+    <h3>ガソリン代・交通費</h3>
+    <div class="row"><label>走行距離</label><input id="gs-dist" inputmode="decimal" placeholder="例: 120"><span class="unit">km</span></div>
+    <div class="row"><label>燃費</label><input id="gs-km" inputmode="decimal" placeholder="例: 15"><span class="unit">km/L</span></div>
+    <div class="row"><label>単価</label><input id="gs-price" inputmode="decimal" value="175"><span class="unit">円/L</span></div>
+    <div class="row"><label>乗車人数</label><input id="gs-n" inputmode="numeric" value="1"><span class="unit">人</span></div>
+    <div class="btns"><button class="btn main" data-run="d-gas">計算</button><button class="btn" data-clear="d-gas">クリア</button></div>
+    <div class="result" id="r-d-gas"></div>
+  </div>
+
+  <div class="panel" id="d-recipe" data-group="daily" hidden>
+    <h3>料理の分量スケーリング</h3>
+    <div class="row"><label>元のレシピ</label><input id="rc-from" inputmode="decimal" value="2"><span class="unit">人分</span></div>
+    <div class="row"><label>作りたい量</label><input id="rc-to" inputmode="decimal" value="5"><span class="unit">人分</span></div>
+    <div class="note">「材料名 数値 単位」を1行ずつ入力（例：砂糖 30 g）</div>
+    <div class="row"><textarea id="rc-list" rows="4" style="width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:15px" placeholder="例：&#10;豚肉 200 g&#10;醤油 大さじ 2&#10;水 150 ml"></textarea></div>
+    <div class="btns"><button class="btn main" data-run="d-recipe">換算</button></div>
+    <div class="result" id="r-d-recipe"></div>
+  </div>
+
+  <div class="panel" id="d-compound" data-group="daily" hidden>
+    <h3>複利・積立シミュレーション</h3>
+    <div class="row"><label>初期元本</label><input id="cp-init" inputmode="decimal" value="0"><span class="unit">円</span></div>
+    <div class="row"><label>毎月積立額</label><input id="cp-mon" inputmode="decimal" placeholder="例: 30000"><span class="unit">円</span></div>
+    <div class="row"><label>想定年利</label><input id="cp-rate" inputmode="decimal" placeholder="例: 5"><span class="unit">％</span></div>
+    <div class="row"><label>積立期間</label><input id="cp-years" inputmode="numeric" placeholder="例: 20"><span class="unit">年</span></div>
+    <div class="btns"><button class="btn main" data-run="d-compound">計算</button><button class="btn" data-clear="d-compound">クリア</button></div>
+    <div class="result" id="r-d-compound"></div>
+  </div>
+</section>
+
+<!-- ============ 履歴 ============ -->
+<section id="history" class="screen">
+  <div class="head"><button class="back" data-go="title">← タイトル</button><h2>🕘 履歴</h2></div>
+  <div class="hbar">
+    <select id="h-filter"></select>
+    <button class="btn small" id="h-clear" style="background:#7f1d1d;color:#fecaca">全削除</button>
+  </div>
+  <div class="note">行をタップすると、その計算画面に式・入力値を呼び戻します。</div>
+  <div class="hlist" id="h-list"></div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ====================================================================
+   ユーティリティ
+==================================================================== */
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k, d){
+    try{
+      const v = localStorage.getItem(k);
+      if(v === null) return d;
+      return JSON.parse(v, (key, val) => (key === '__proto__' || key === 'constructor' || key === 'prototype') ? undefined : val);
+    }catch(e){ return d; }
+  },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function fmt(x, sig){
+  sig = sig || 10;
+  if(typeof x !== 'number' || !isFinite(x)) return 'エラー';
+  if(x === 0) return '0';
+  const a = Math.abs(x);
+  if(a >= 1e15 || a < 1e-6){
+    return Number(x.toPrecision(sig)).toExponential().replace('e+','×10^').replace('e','×10^');
+  }
+  return String(Number(x.toPrecision(sig)));
+}
+const yen = n => n.toLocaleString('ja-JP') + '円';
+function rnd(mode, v){
+  v = Number(v.toFixed(6));
+  return mode === 'ceil' ? Math.ceil(v) : mode === 'round' ? Math.round(v) : Math.floor(v);
+}
+function num(id, label, opt){
+  const el = $(id);
+  const raw = el.value.trim().replace(/[,，]/g,'').replace(/[０-９．－]/g, c => ({'．':'.','－':'-'}[c] || String.fromCharCode(c.charCodeAt(0)-0xFEE0)));
+  if(raw === ''){ if(opt && opt.def !== undefined) return opt.def; throw new Error(label + 'を入力してください'); }
+  const v = Number(raw);
+  if(!isFinite(v)) throw new Error(label + 'は数値で入力してください');
+  if(opt && opt.min !== undefined && v < opt.min) throw new Error(label + 'は' + opt.min + '以上にしてください');
+  return v;
+}
+const todayStr = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+
+/* ====================================================================
+   計算エンジン（eval不使用・再帰下降パーサ）
+==================================================================== */
+const Engine = (() => {
+  const NAMES = ['asin','acos','atan','sqrt','sin','cos','tan','log','ln','abs','exp','ans','pi','x','e'];
+  const FUNCS = ['asin','acos','atan','sqrt','sin','cos','tan','log','ln','abs','exp'];
+  const SYM = {'+':'+','-':'-','−':'-','–':'-','*':'*','×':'*','÷':'/','/':'/','^':'^','(':'(',')':')','!':'!','%':'%','²':'²','³':'³'};
+  function tokenize(src){
+    if(typeof src !== 'string' || src.length > 500) throw new Error('syntax');
+    const s = src.replace(/\s+/g,''); const out = []; let i = 0;
+    while(i < s.length){
+      const c = s[i];
+      if(/[0-9.]/.test(c)){
+        const m = /^(?:\d+\.?\d*|\.\d+)(?:[Ee][+-]?\d+)?/.exec(s.slice(i));
+        if(!m) throw new Error('syntax');
+        out.push({t:'n', v:parseFloat(m[0])}); i += m[0].length; continue;
+      }
+      if(c === 'π'){ out.push({t:'i', v:'pi'}); i++; continue; }
+      if(c === '√'){ out.push({t:'i', v:'sqrt'}); i++; continue; }
+      const low = s.slice(i, i+5).toLowerCase(); let hit = null;
+      for(const n of NAMES){ if(low.startsWith(n)){ hit = n; break; } }
+      if(hit){ out.push({t:'i', v:hit}); i += hit.length; continue; }
+      if(SYM[c]){ out.push({t:'o', v:SYM[c]}); i++; continue; }
+      throw new Error('syntax');
+    }
+    return out;
+  }
+  function fact(n){
+    if(!isFinite(n) || n < 0 || Math.floor(n) !== n || n > 170) return NaN;
+    let r = 1; for(let i = 2; i <= n; i++) r *= i; return r;
+  }
+  function clean(v){ return Math.abs(v) < 1e-12 ? 0 : v; }
+  function parse(src){
+    const tk = tokenize(src); let p = 0, depth = 0;
+    if(!tk.length) throw new Error('empty');
+    const isOp = v => tk[p] && tk[p].t === 'o' && tk[p].v === v;
+    function enter(){ if(++depth > 64) throw new Error('syntax'); }
+    function leave(){ depth--; }
+    function expr(){
+      enter();
+      try{
+        let l = term();
+        while(isOp('+') || isOp('-')){
+          const o = tk[p++].v; const r = term(); const a = l;
+          l = o === '+' ? (e => a(e) + r(e)) : (e => a(e) - r(e));
+        }
+        return l;
+      } finally { leave(); }
+    }
+    function implicitStart(){
+      const t = tk[p]; return t && (t.t === 'n' || t.t === 'i' || (t.t === 'o' && t.v === '('));
+    }
+    function term(){
+      let l = unary();
+      for(;;){
+        let a = l;
+        if(isOp('*')){ p++; const r = unary(); l = e => a(e) * r(e); }
+        else if(isOp('/')){ p++; const r = unary(); l = e => a(e) / r(e); }
+        else if(implicitStart()){ const r = power(); l = e => a(e) * r(e); }
+        else break;
+      }
+      return l;
+    }
+    function unary(){
+      enter();
+      try{
+        if(isOp('-')){ p++; const f = unary(); return e => -f(e); }
+        if(isOp('+')){ p++; return unary(); }
+        return power();
+      } finally { leave(); }
+    }
+    function power(){
+      enter();
+      try{
+        const b = postfix();
+        if(isOp('^')){ p++; const x = unary(); return e => Math.pow(b(e), x(e)); }
+        return b;
+      } finally { leave(); }
+    }
+    function postfix(){
+      let f = primary();
+      for(;;){
+        const a = f;
+        if(isOp('!')){ p++; f = e => fact(a(e)); }
+        else if(isOp('²')){ p++; f = e => a(e) * a(e); }
+        else if(isOp('³')){ p++; f = e => a(e) * a(e) * a(e); }
+        else if(isOp('%')){ p++; f = e => a(e) / 100; }
+        else break;
+      }
+      return f;
+    }
+    function paren(){
+      const f = expr(); if(isOp(')')) p++; return f;
+    }
+    function primary(){
+      const t = tk[p++];
+      if(!t) throw new Error('syntax');
+      if(t.t === 'n'){ const v = t.v; return () => v; }
+      if(t.t === 'o' && t.v === '(') return paren();
+      if(t.t === 'i'){
+        if(FUNCS.indexOf(t.v) >= 0){
+          let arg;
+          if(isOp('(')){ p++; arg = paren(); } else arg = postfix();
+          const n = t.v;
+          return e => {
+            const v = arg(e); const d = !!e.deg; const k = d ? Math.PI/180 : 1;
+            switch(n){
+              case 'sin': return clean(Math.sin(v*k));
+              case 'cos': return clean(Math.cos(v*k));
+              case 'tan': { const c = Math.cos(v*k); return Math.abs(c) < 1e-12 ? NaN : clean(Math.tan(v*k)); }
+              case 'asin': return Math.asin(v)/k;
+              case 'acos': return Math.acos(v)/k;
+              case 'atan': return Math.atan(v)/k;
+              case 'sqrt': return v < 0 ? NaN : Math.sqrt(v);
+              case 'log': return v <= 0 ? NaN : Math.log10(v);
+              case 'ln': return v <= 0 ? NaN : Math.log(v);
+              case 'abs': return Math.abs(v);
+              case 'exp': return Math.exp(v);
+            }
+            return NaN;
+          };
+        }
+        if(t.v === 'pi') return () => Math.PI;
+        if(t.v === 'e') return () => Math.E;
+        if(t.v === 'x') return e => e.x === undefined ? NaN : e.x;
+        if(t.v === 'ans') return e => e.ans === undefined ? 0 : e.ans;
+      }
+      throw new Error('syntax');
+    }
+    const f = expr();
+    if(p !== tk.length) throw new Error('syntax');
+    return f;
+  }
+  return { parse, evaluate:(s, env) => parse(s)(env || {}) };
+})();
+
+/* ====================================================================
+   履歴
+==================================================================== */
+const HKEY = 'allcalc_history_v1';
+function sanitizeHistItem(x){
+  if(!x || typeof x !== 'object' || Array.isArray(x)) return null;
+  if(typeof x.mode !== 'string' || typeof x.expr !== 'string' || typeof x.result !== 'string') return null;
+  const r = x.restore; let safeR = null;
+  if(r && typeof r === 'object' && !Array.isArray(r)){
+    if((r.calc === 'basic' || r.calc === 'sci') && typeof r.expr === 'string' && r.expr.length <= 500){
+      safeR = { calc: r.calc, expr: r.expr };
+    } else if(typeof r.panel === 'string' && /^[a-z0-9_-]{1,32}$/.test(r.panel)){
+      const safeIn = Object.create(null);
+      if(r.inputs && typeof r.inputs === 'object' && !Array.isArray(r.inputs)){
+        Object.keys(r.inputs).forEach(k => {
+          if(/^[a-z0-9_-]{1,32}$/.test(k) && typeof r.inputs[k] === 'string' && r.inputs[k].length <= 5000){
+            safeIn[k] = r.inputs[k];
+          }
+        });
+      }
+      safeR = { panel: r.panel, inputs: safeIn };
+    }
+  }
+  return {
+    id: typeof x.id === 'string' ? x.id.slice(0, 40) : String(Date.now()),
+    t: typeof x.t === 'number' && isFinite(x.t) ? x.t : Date.now(),
+    mode: x.mode.slice(0, 60),
+    expr: x.expr.slice(0, 300),
+    result: x.result.slice(0, 200),
+    restore: safeR
+  };
+}
+let HIST = LS.get(HKEY, []);
+HIST = Array.isArray(HIST) ? HIST.map(sanitizeHistItem).filter(Boolean).slice(0, 300) : [];
+function addHistory(mode, expr, result, restore){
+  HIST.unshift({ id: Date.now() + '' + Math.floor(Math.random()*1000), t: Date.now(), mode, expr, result, restore });
+  if(HIST.length > 300) HIST.length = 300;
+  LS.set(HKEY, HIST);
+}
+let ANS = Number(LS.get('allcalc_ans', 0));
+if(!isFinite(ANS)) ANS = 0;
+function setAns(v){ ANS = v; LS.set('allcalc_ans', v); document.querySelectorAll('.an').forEach(e => e.textContent = 'Ans = ' + fmt(ANS)); }
+
+/* ====================================================================
+   画面遷移
+==================================================================== */
+let currentScreen = 'title';
+const SCREENS = ['title','basic','sci','science','daily','history'];
+function showScreen(id){
+  if(SCREENS.indexOf(id) < 0) id = 'title';
+  currentScreen = id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+  if(id === 'history') renderHistory();
+  if(id === 'sci' && !$('s-graph').hidden) drawGraph();
+}
+function go(id){
+  if(location.hash.replace('#','') !== id) location.hash = id; else showScreen(id);
+}
+window.addEventListener('hashchange', () => showScreen(location.hash.replace('#','') || 'title'));
+
+function activatePanel(panelId){
+  const panel = $(panelId); if(!panel) return;
+  const group = panel.dataset.group;
+  document.querySelectorAll('.panel[data-group="' + group + '"]').forEach(p => { p.hidden = (p.id !== panelId); });
+  document.querySelectorAll('.tabs[data-group="' + group + '"] button').forEach(b => b.classList.toggle('active', b.dataset.target === panelId));
+  if(group === 'science') setDomain(panel.dataset.domain);
+  document.querySelectorAll('select.picker[data-group="' + group + '"]').forEach(s => {
+    if(Array.prototype.some.call(s.options, o => o.value === panelId)) s.value = panelId;
+  });
+  const screen = panel.closest('.screen'); if(screen) go(screen.id);
+  if(panelId === 's-graph') requestAnimationFrame(() => {
+    if(!G.fns[0] && !G.fns[1]) runPanel('s-graph', false); else drawGraph();
+  });
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if(g){ go(g.dataset.go); return; }
+  const t = e.target.closest('[data-target]'); if(t){ activatePanel(t.dataset.target); return; }
+  const r = e.target.closest('[data-run]'); if(r){ runPanel(r.dataset.run, true); return; }
+  const c = e.target.closest('[data-clear]'); if(c){ clearPanel(c.dataset.clear); return; }
+  const sb = e.target.closest('.seg button');
+  if(sb){
+    const seg = sb.parentElement;
+    if(seg.dataset.for){ const inp = $(seg.dataset.for); inp.value = sb.dataset.v; inp.dispatchEvent(new Event('input')); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.matches('.panel input')){
+    const panel = e.target.closest('.panel'); const run = panel.querySelector('[data-run]');
+    if(run){ e.preventDefault(); runPanel(run.dataset.run, true); }
+  }
+});
+
+/* セグメント(トグル)同期 */
+function syncSeg(seg){
+  const inp = $(seg.dataset.for);
+  seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === inp.value));
+}
+document.querySelectorAll('.seg[data-for]').forEach(seg => {
+  syncSeg(seg); $(seg.dataset.for).addEventListener('input', () => syncSeg(seg));
+});
+
+/* ====================================================================
+   パネル共通：実行・結果表示・履歴・復元
+==================================================================== */
+const RUN = {};      // panelId -> () => {mode, expr, result, lines, big}
+function showResult(panelId, o, isErr){
+  const box = $('r-' + panelId); box.classList.add('show'); box.classList.toggle('err', !!isErr); box.textContent = '';
+  if(isErr){ box.textContent = '⚠ ' + o; return; }
+  if(o.big){ const d = document.createElement('div'); d.className = 'big'; d.textContent = o.big; box.appendChild(d); }
+  (o.lines || []).forEach(l => { const d = document.createElement('div'); d.className = 'ln'; d.textContent = l; box.appendChild(d); });
+}
+function snapshot(panelId){
+  const m = {};
+  $(panelId).querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { m[el.id] = el.value; });
+  return m;
+}
+function runPanel(panelId, record){
+  try{
+    const o = RUN[panelId]();
+    showResult(panelId, o, false);
+    if(record) addHistory(o.mode, o.expr, o.result, { panel: panelId, inputs: snapshot(panelId) });
+  }catch(err){
+    showResult(panelId, err.message && !/^(syntax|empty)$/.test(err.message) ? err.message : '入力を確認してください', true);
+  }
+}
+function clearPanel(panelId){
+  $(panelId).querySelectorAll('input').forEach(el => { if(el.type === 'text' || el.type === 'number' || (!el.type)) el.value = ''; });
+  const box = $('r-' + panelId); if(box){ box.classList.remove('show'); box.textContent = ''; }
+}
+function restoreHistory(h){
+  const r = h && h.restore; if(!r) return;
+  if(r.calc){
+    go(r.calc === 'basic' ? 'basic' : 'sci');
+    if(r.calc === 'sci') activatePanel('s-calc');
+    (r.calc === 'basic' ? BASIC : SCI_CALC).setExpr(String(r.expr || '').slice(0, 500));
+    return;
+  }
+  const panel = r.panel ? $(r.panel) : null;
+  if(panel && panel.classList.contains('panel')){
+    activatePanel(r.panel);
+    const ins = r.inputs || {};
+    Object.keys(ins).forEach(id => {
+      if(!/^[a-z0-9_-]{1,32}$/.test(id)) return;
+      const el = $(id);
+      if(!el || !panel.contains(el) || !/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      el.value = String(ins[id]).slice(0, 5000);
+      el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));
+    });
+    runPanel(r.panel, false);
+  }
+}
+
+/* ====================================================================
+   電卓（普通・関数 共通ファクトリ）
+==================================================================== */
+const OPSTART = ['+','−','×','÷','/','^','²','³','%','!','×10^','^(-1)'];
+function makeCalc(cfg){
+  let expr = '', done = false;
+  const exEl = $(cfg.ex), rsEl = $(cfg.rs), keysEl = $(cfg.keys);
+  function env(){ return { deg: cfg.getDeg ? cfg.getDeg() : false, ans: ANS }; }
+  function render(){
+    if(!done){
+      exEl.textContent = '';
+      rsEl.textContent = expr || '0'; // ＝を押すまでは入力中の式を表示（結果は出さない）
+    }
+  }
+  function press(ins){
+    if(done){
+      expr = OPSTART.indexOf(ins) >= 0 ? 'Ans' + ins : ins;
+      done = false;
+    } else expr += ins;
+    render();
+  }
+  function back(){
+    if(done){ done = false; render(); return; }
+    expr = expr.replace(/(asin\(|acos\(|atan\(|sin\(|cos\(|tan\(|log\(|ln\(|abs\(|√\(|Ans|×10\^|\^\(-1\)|[\s\S])$/, '');
+    render();
+  }
+  function ac(){ expr = ''; done = false; rsEl.textContent = '0'; render(); }
+  function eq(){
+    if(!expr || done) return;
+    try{
+      const v = Engine.evaluate(expr, env());
+      if(!isFinite(v)) throw new Error('math');
+      const res = fmt(v);
+      exEl.textContent = expr + ' =';
+      rsEl.textContent = res;
+      addHistory(cfg.mode, expr, res, { calc: cfg.key, expr: expr });
+      setAns(v);
+      done = true;
+    }catch(e){ rsEl.textContent = 'エラー'; done = true; }
+  }
+  function setExpr(s){ expr = s; done = false; render(); }
+  cfg.keys_def.forEach(row => row.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'key ' + (k[2] || ''); b.textContent = k[0]; b.type = 'button';
+    b.addEventListener('click', () => {
+      const a = k[1];
+      if(a === '#ac') ac(); else if(a === '#bk') back(); else if(a === '#eq') eq(); else press(a);
+    });
+    keysEl.appendChild(b);
+  }));
+  render();
+  return { press, back, ac, eq, setExpr, refresh: render };
+}
+
+const BASIC = makeCalc({
+  key:'basic', mode:'普通の電卓', ex:'b-ex', rs:'b-rs', keys:'b-keys',
+  keys_def:[
+    [['AC','#ac','ac'],['⌫','#bk','fn'],['%','%','fn'],['÷','÷','op']],
+    [['7','7'],['8','8'],['9','9'],['×','×','op']],
+    [['4','4'],['5','5'],['6','6'],['−','−','op']],
+    [['1','1'],['2','2'],['3','3'],['+','+','op']],
+    [['0','0'],['.','.'],['Ans','Ans','fn'],['=','#eq','eq']]
+  ]
+});
+let sciDeg = true;
+const SCI_CALC = makeCalc({
+  key:'sci', mode:'関数電卓', ex:'s-ex', rs:'s-rs', keys:'s-keys', getDeg:() => sciDeg,
+  keys_def:[
+    [['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['log','log(','fn'],['ln','ln(','fn']],
+    [['sin⁻¹','asin(','fn'],['cos⁻¹','acos(','fn'],['tan⁻¹','atan(','fn'],['√','√(','fn'],['x!','!','fn']],
+    [['x²','²','fn'],['x³','³','fn'],['xⁿ','^','fn'],['x⁻¹','^(-1)','fn'],['|x|','abs(','fn']],
+    [['π','π','fn'],['e','e','fn'],['(','(','fn'],[')',')','fn'],['%','%','fn']],
+    [['/','/','op'],['π/2','π/2','fn'],['π/3','π/3','fn'],['π/4','π/4','fn'],['π/6','π/6','fn']],
+    [['7','7'],['8','8'],['9','9'],['÷','÷','op'],['⌫','#bk','ac']],
+    [['4','4'],['5','5'],['6','6'],['×','×','op'],['AC','#ac','ac']],
+    [['1','1'],['2','2'],['3','3'],['−','−','op'],['Ans','Ans','fn']],
+    [['0','0'],['.','.'],['×10ⁿ','×10^','fn'],['+','+','op'],['=','#eq','eq']]
+  ]
+});
+setAns(ANS);
+
+/* 角度切替（関数電卓） */
+$('s-angle').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  sciDeg = b.dataset.v === 'deg';
+  $('s-angle').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  SCI_CALC.refresh();
+  toast(sciDeg ? '角度：度(°)' : '角度：ラジアン');
+});
+
+/* キーボード入力 */
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.target.matches('input,select,textarea')) return;
+  let calc = null;
+  if(currentScreen === 'basic') calc = BASIC;
+  else if(currentScreen === 'sci' && !$('s-calc').hidden) calc = SCI_CALC;
+  if(!calc) return;
+  const k = e.key;
+  if(/^[0-9.()^%!]$/.test(k)) calc.press(k);
+  else if(k === '+') calc.press('+');
+  else if(k === '-') calc.press('−');
+  else if(k === '*') calc.press('×');
+  else if(k === '/'){ e.preventDefault(); calc.press('÷'); }
+  else if(k === 'Enter' || k === '='){ e.preventDefault(); calc.eq(); }
+  else if(k === 'Backspace') calc.back();
+  else if(k === 'Escape') calc.ac();
+  else return;
+});
+
+/* ====================================================================
+   関数電卓：2次関数・2次方程式
+==================================================================== */
+function polyStr(a, b, c){
+  let s = '';
+  const t = (co, v) => {
+    if(co === 0) return '';
+    const sign = co < 0 ? '−' : '+'; const ab = Math.abs(co);
+    const body = (ab === 1 && v) ? v : fmt(ab, 8) + v;
+    return (s === '' ? (co < 0 ? '−' : '') : ' ' + sign + ' ') + body;
+  };
+  s += t(a, 'x²'); s += t(b, 'x'); s += t(c, '');
+  return s || '0';
+}
+RUN['s-quad'] = () => {
+  const a = num('q-a','a'), b = num('q-b','b'), c = num('q-c','c');
+  const lines = []; let big, resShort;
+  if(a === 0){
+    lines.push('a=0 のため1次式: y = ' + polyStr(0, b, c));
+    if(b === 0){ big = c === 0 ? '解は無数にあります' : '解なし'; resShort = big; }
+    else { const x = -c / b; big = 'x = ' + fmt(x); resShort = big; }
+    return { mode:'2次方程式', expr: 'y = ' + polyStr(a,b,c), result: resShort, big, lines };
+  }
+  const D = b*b - 4*a*c;
+  lines.push('関数: y = ' + polyStr(a,b,c));
+  lines.push('判別式 D = b² − 4ac = ' + fmt(D));
+  if(D > 0){
+    const s = Math.sqrt(D); const x1 = (-b - s)/(2*a), x2 = (-b + s)/(2*a);
+    const lo = Math.min(x1,x2), hi = Math.max(x1,x2);
+    big = 'x = ' + fmt(lo) + ', ' + fmt(hi); resShort = big;
+    lines.push('D > 0 → 異なる2つの実数解');
+  } else if(D === 0){
+    const x = -b/(2*a); big = 'x = ' + fmt(x) + '（重解）'; resShort = big;
+    lines.push('D = 0 → 重解');
+  } else {
+    const re = -b/(2*a), im = Math.sqrt(-D)/(2*Math.abs(a));
+    big = 'x = ' + fmt(re) + ' ± ' + fmt(im) + 'i'; resShort = big;
+    lines.push('D < 0 → 実数解なし（虚数解）');
+  }
+  lines.push('解の公式: x = (−b ± √D) / 2a');
+  const p = -b/(2*a), q = c - b*b/(4*a);
+  lines.push('頂点: (' + fmt(p) + ', ' + fmt(q) + ')　軸: x = ' + fmt(p));
+  lines.push('y切片: (0, ' + fmt(c) + ')　' + (a > 0 ? '下に凸（最小値 ' : '上に凸（最大値 ') + fmt(q) + '）');
+  lines.push('平方完成: y = ' + fmt(a) + '(x ' + (p > 0 ? '− ' : '+ ') + fmt(Math.abs(p)) + ')² ' + (q < 0 ? '− ' : '+ ') + fmt(Math.abs(q)));
+  return { mode:'2次方程式', expr: polyStr(a,b,c) + ' = 0', result: resShort, big, lines };
+};
+$('q-graph').addEventListener('click', () => {
+  try{
+    const a = num('q-a','a'), b = num('q-b','b'), c = num('q-c','c');
+    $('g-f1').value = '(' + a + ')x^2+(' + b + ')x+(' + c + ')';
+    $('g-f2').value = '';
+    activatePanel('s-graph');
+    runPanel('s-graph', false);
+  }catch(err){ showResult('s-quad', err.message, true); }
+});
+
+/* ====================================================================
+   関数電卓：グラフ
+==================================================================== */
+const G = { xmin:-10, xmax:10, ymin:-10, ymax:10, fns:[null,null] };
+let gAngle = 'rad';
+$('g-angle').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  gAngle = b.dataset.v;
+  $('g-angle').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  drawGraph();
+});
+function compileGraph(id, label){
+  let s = $(id).value.trim().replace(/^(y|f\(x\))\s*=/i, '');
+  if(!s) return null;
+  try{ return Engine.parse(s); }catch(e){ throw new Error(label + ' の式を解釈できません'); }
+}
+function readRange(){
+  const xmin = num('g-xmin','x最小'), xmax = num('g-xmax','x最大'), ymin = num('g-ymin','y最小'), ymax = num('g-ymax','y最大');
+  if(xmin >= xmax || ymin >= ymax) throw new Error('範囲は 最小 < 最大 にしてください');
+  G.xmin = xmin; G.xmax = xmax; G.ymin = ymin; G.ymax = ymax;
+}
+function writeRange(){
+  ['xmin','xmax','ymin','ymax'].forEach(k => { $('g-' + k).value = String(Number(G[k].toPrecision(6))); });
+}
+RUN['s-graph'] = () => {
+  const f1 = compileGraph('g-f1', 'y₁'), f2 = compileGraph('g-f2', 'y₂');
+  if(!f1 && !f2) throw new Error('式を入力してください');
+  readRange();
+  G.fns = [f1, f2];
+  drawGraph();
+  const names = [];
+  if(f1) names.push('y₁ = ' + $('g-f1').value.trim());
+  if(f2) names.push('y₂ = ' + $('g-f2').value.trim());
+  return { mode:'グラフ', expr: names.join(' , '), result: '描画しました', lines: ['描画しました（ドラッグで移動・拡大縮小できます）'] };
+};
+function niceStep(r){
+  const pw = Math.pow(10, Math.floor(Math.log10(r))); const f = r / pw;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * pw;
+}
+function drawGraph(){
+  const cv = $('g-canvas'); if(!cv || $('s-graph').hidden) return;
+  const W = cv.clientWidth, H = cv.clientHeight; if(!W || !H) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle = '#0b1220'; ctx.fillRect(0,0,W,H);
+  const sx = x => (x - G.xmin) / (G.xmax - G.xmin) * W;
+  const sy = y => H - (y - G.ymin) / (G.ymax - G.ymin) * H;
+  const stx = niceStep((G.xmax - G.xmin)/8), sty = niceStep((G.ymax - G.ymin)/6);
+  ctx.lineWidth = 1; ctx.font = '11px sans-serif'; ctx.fillStyle = '#64748b';
+  const ax = Math.min(Math.max(sy(0), 12), H - 4), ay = Math.min(Math.max(sx(0), 4), W - 28);
+  for(let x = Math.ceil(G.xmin/stx)*stx; x <= G.xmax; x += stx){
+    const px = sx(x); ctx.strokeStyle = Math.abs(x) < stx/2 ? '#94a3b8' : '#1e293b';
+    ctx.beginPath(); ctx.moveTo(px,0); ctx.lineTo(px,H); ctx.stroke();
+    if(Math.abs(x) > stx/2) ctx.fillText(String(Number(x.toPrecision(6))), px + 2, ax - 2);
+  }
+  for(let y = Math.ceil(G.ymin/sty)*sty; y <= G.ymax; y += sty){
+    const py = sy(y); ctx.strokeStyle = Math.abs(y) < sty/2 ? '#94a3b8' : '#1e293b';
+    ctx.beginPath(); ctx.moveTo(0,py); ctx.lineTo(W,py); ctx.stroke();
+    if(Math.abs(y) > sty/2) ctx.fillText(String(Number(y.toPrecision(6))), ay + 3, py - 2);
+  }
+  const cols = ['#38bdf8','#fb923c'];
+  G.fns.forEach((f, i) => {
+    if(!f) return;
+    ctx.strokeStyle = cols[i]; ctx.lineWidth = 2; ctx.beginPath();
+    let prev = null;
+    for(let px = 0; px <= W; px += 1){
+      const x = G.xmin + px / W * (G.xmax - G.xmin);
+      let y; try{ y = f({ x: x, deg: gAngle === 'deg' }); }catch(e){ y = NaN; }
+      if(!isFinite(y)){ prev = null; continue; }
+      const py = sy(y);
+      if(prev === null || Math.abs(py - prev) > H*1.2 || Math.abs(py) > 1e6) ctx.moveTo(px, Math.max(-1e5, Math.min(1e5, py)));
+      else ctx.lineTo(px, py);
+      prev = py;
+    }
+    ctx.stroke();
+  });
+}
+function zoomGraph(k, cx, cy){
+  const mx = cx === undefined ? (G.xmin + G.xmax)/2 : cx, my = cy === undefined ? (G.ymin + G.ymax)/2 : cy;
+  G.xmin = mx + (G.xmin - mx)*k; G.xmax = mx + (G.xmax - mx)*k;
+  G.ymin = my + (G.ymin - my)*k; G.ymax = my + (G.ymax - my)*k;
+  writeRange(); drawGraph();
+}
+$('g-zin').addEventListener('click', () => { try{ readRange(); zoomGraph(0.7); }catch(e){ showResult('s-graph', e.message, true); } });
+$('g-zout').addEventListener('click', () => { try{ readRange(); zoomGraph(1/0.7); }catch(e){ showResult('s-graph', e.message, true); } });
+$('g-reset').addEventListener('click', () => { G.xmin = -10; G.xmax = 10; G.ymin = -10; G.ymax = 10; writeRange(); drawGraph(); });
+['g-xmin','g-xmax','g-ymin','g-ymax'].forEach(id => $(id).addEventListener('change', () => { try{ readRange(); drawGraph(); }catch(e){} }));
+(() => {
+  const cv = $('g-canvas'); let drag = null;
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); drag = { x:e.clientX, y:e.clientY }; cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x:e.clientX, y:e.clientY };
+    const rx = (G.xmax - G.xmin) / cv.clientWidth, ry = (G.ymax - G.ymin) / cv.clientHeight;
+    G.xmin -= dx*rx; G.xmax -= dx*rx; G.ymin += dy*ry; G.ymax += dy*ry;
+    writeRange(); drawGraph();
+  });
+  const end = () => { drag = null; cv.style.cursor = 'grab'; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    const cx = G.xmin + (e.clientX - r.left) / r.width * (G.xmax - G.xmin);
+    const cy = G.ymax - (e.clientY - r.top) / r.height * (G.ymax - G.ymin);
+    zoomGraph(e.deltaY < 0 ? 0.85 : 1/0.85, cx, cy);
+  }, { passive:false });
+  window.addEventListener('resize', drawGraph);
+})();
+
+/* ====================================================================
+   関数電卓：ベクトル
+==================================================================== */
+function updateVecDim(){
+  const is3 = $('v-dim').value === '3';
+  document.querySelectorAll('#s-vec .v3').forEach(el => { el.style.visibility = is3 ? 'visible' : 'hidden'; });
+}
+$('v-dim').addEventListener('change', updateVecDim);
+updateVecDim();
+function vstr(v){ return '(' + v.map(x => fmt(x, 8)).join(', ') + ')'; }
+function radStr(n2){
+  const v = Math.sqrt(n2);
+  if(Number.isInteger(v)) return fmt(v);
+  if(Number.isInteger(n2)) return '√' + n2 + ' ≈ ' + fmt(v, 8);
+  return fmt(v, 8);
+}
+RUN['s-vec'] = () => {
+  const d = Number($('v-dim').value);
+  const ids = ['x','y','z'].slice(0, d);
+  const A = ids.map(k => num('v-a' + k, '→aの' + k + '成分')), B = ids.map(k => num('v-b' + k, '→bの' + k + '成分'));
+  const dot = A.reduce((s,x,i) => s + x*B[i], 0);
+  const na2 = A.reduce((s,x) => s + x*x, 0), nb2 = B.reduce((s,x) => s + x*x, 0);
+  const lines = [];
+  lines.push('→a + →b = ' + vstr(A.map((x,i) => x + B[i])));
+  lines.push('→a − →b = ' + vstr(A.map((x,i) => x - B[i])));
+  lines.push('|→a| = ' + radStr(na2));
+  lines.push('|→b| = ' + radStr(nb2));
+  lines.push('→a・→b = ' + fmt(dot));
+  let cosS = '定義できません（零ベクトル）';
+  if(na2 > 0 && nb2 > 0){
+    let c = dot / Math.sqrt(na2*nb2); c = Math.max(-1, Math.min(1, c));
+    cosS = fmt(c, 8);
+    lines.push('cosθ = ' + cosS);
+    lines.push('なす角 θ = ' + fmt(Math.acos(c) * 180 / Math.PI, 8) + '°');
+  } else lines.push('cosθ：零ベクトルが含まれるため定義できません');
+  if(d === 3){
+    const cr = [A[1]*B[2]-A[2]*B[1], A[2]*B[0]-A[0]*B[2], A[0]*B[1]-A[1]*B[0]];
+    lines.push('→a × →b = ' + vstr(cr));
+    lines.push('平行四辺形の面積 = ' + radStr(cr.reduce((s,x) => s + x*x, 0)));
+  } else {
+    const ar = Math.abs(A[0]*B[1] - A[1]*B[0]);
+    lines.push('平行四辺形の面積 = ' + fmt(ar) + '　三角形の面積 = ' + fmt(ar/2));
+  }
+  return { mode:'ベクトル', expr: '→a=' + vstr(A) + ', →b=' + vstr(B), result: '内積 ' + fmt(dot) + ' / cosθ ' + cosS, lines };
+};
+
+/* ====================================================================
+   関数電卓：追加機能（3次方程式・連立・数列・順列組合せ・微分積分・グラフ補助）
+==================================================================== */
+function lin(co, names){
+  let s = '';
+  co.forEach((c, i) => {
+    if(c === 0) return; const ab = Math.abs(c); const body = (ab === 1 ? '' : fmt(ab, 6)) + names[i];
+    s += s === '' ? (c < 0 ? '−' : '') + body : (c < 0 ? ' − ' : ' + ') + body;
+  });
+  return s || '0';
+}
+const cl0 = v => Math.abs(v) < 1e-10 ? 0 : v;
+RUN['s-cubic'] = () => {
+  const a = num('c3-a','a'), b = num('c3-b','b'), c = num('c3-c','c'), d = num('c3-d','d');
+  if(a === 0) throw new Error('a=0 です。x³の係数 a は 0 以外にしてください（2次以下は「2次関数・方程式」へ）');
+  const B = b/a, C = c/a, D = d/a;
+  const p = C - B*B/3, q = 2*B*B*B/27 - B*C/3 + D, sh = -B/3;
+  const t1 = q*q/4, t2 = p*p*p/27, disc = t1 + t2;
+  const eps = 1e-12 * Math.max(1, Math.abs(t1), Math.abs(t2));
+  const roots = []; let kind;
+  if(Math.abs(disc) <= eps){
+    if(Math.abs(p) < 1e-12 && Math.abs(q) < 1e-12){ roots.push([sh,0]); kind = '3重解'; }
+    else { const u = Math.cbrt(-q/2); roots.push([-u + sh, 0],[2*u + sh, 0]); kind = '重解を含む（実数解）'; }
+  } else if(disc > 0){
+    const s = Math.sqrt(disc), u = Math.cbrt(-q/2 + s), v = Math.cbrt(-q/2 - s);
+    roots.push([u + v + sh, 0],[-(u+v)/2 + sh, (u-v)*Math.sqrt(3)/2],[-(u+v)/2 + sh, -(u-v)*Math.sqrt(3)/2]);
+    kind = '実数解1つ＋虚数解2つ';
+  } else {
+    const r = 2*Math.sqrt(-p/3), th = Math.acos(Math.max(-1, Math.min(1, 3*q/(p*r))));
+    for(let k = 0; k < 3; k++) roots.push([r*Math.cos(th/3 - 2*Math.PI*k/3) + sh, 0]);
+    roots.sort((x, y) => x[0] - y[0]); kind = '異なる3つの実数解';
+  }
+  const strs = roots.map(r => {
+    const re = cl0(r[0]), im = cl0(r[1]);
+    return im === 0 ? 'x = ' + fmt(re, 8) : 'x = ' + fmt(re, 8) + ' ± ' + fmt(Math.abs(im), 8) + 'i';
+  });
+  const real = roots.filter(r => cl0(r[1]) === 0).map(r => fmt(cl0(r[0]), 8));
+  const big = real.length ? 'x = ' + real.join(', ') : strs[0];
+  const eqS = lin([a,b,c,d], ['x³','x²','x','']) + ' = 0';
+  return { mode:'3次方程式', expr: eqS, result: big, big, lines: [kind].concat(strs.filter((s, i) => i < 2 || roots.length < 3 || true).filter((v, i, arr) => arr.indexOf(v) === i)) };
+};
+$('c3-graph').addEventListener('click', () => {
+  try{
+    const a = num('c3-a','a'), b = num('c3-b','b'), c = num('c3-c','c'), d = num('c3-d','d');
+    $('g-f1').value = '(' + a + ')x^3+(' + b + ')x^2+(' + c + ')x+(' + d + ')'; $('g-f2').value = '';
+    activatePanel('s-graph'); runPanel('s-graph', false);
+  }catch(err){ showResult('s-cubic', err.message, true); }
+});
+
+function rankOf(A, cols){
+  const m = A.map(r => r.slice()); let rk = 0;
+  for(let c = 0; c < cols && rk < m.length; c++){
+    let piv = rk;
+    for(let i = rk + 1; i < m.length; i++) if(Math.abs(m[i][c]) > Math.abs(m[piv][c])) piv = i;
+    if(Math.abs(m[piv][c]) < 1e-10) continue;
+    const tmp = m[rk]; m[rk] = m[piv]; m[piv] = tmp;
+    for(let i = rk + 1; i < m.length; i++){ const f = m[i][c] / m[rk][c]; for(let k = c; k < m[0].length; k++) m[i][k] -= f * m[rk][k]; }
+    rk++;
+  }
+  return rk;
+}
+function updateSysDim(){
+  const is3 = $('sy-n').value === '3';
+  document.querySelectorAll('#s-sys .s3').forEach(el => { el.style.visibility = is3 ? 'visible' : 'hidden'; });
+}
+$('sy-n').addEventListener('change', updateSysDim); updateSysDim();
+RUN['s-sys'] = () => {
+  const n = Number($('sy-n').value), names = ['x','y','z'].slice(0, n), M = [], eqs = [];
+  for(let i = 1; i <= n; i++){
+    const row = [];
+    for(let j = 1; j <= n; j++) row.push(num('sy-' + i + j, i + '行目の' + names[j-1] + 'の係数'));
+    row.push(num('sy-' + i + '4', i + '行目の定数項'));
+    M.push(row); eqs.push(lin(row.slice(0, n), names) + ' = ' + fmt(row[n], 8));
+  }
+  const rA = rankOf(M, n), rAb = rankOf(M, n + 1);
+  if(rA < n){
+    const msg = rAb > rA ? '解なし（式が矛盾しています）' : '解は無数にあります（不定）';
+    return { mode:'連立方程式', expr: eqs.join(' ／ '), result: msg, big: msg, lines: eqs };
+  }
+  const A = M.map(r => r.slice());
+  for(let c = 0; c < n; c++){
+    let piv = c;
+    for(let i = c + 1; i < n; i++) if(Math.abs(A[i][c]) > Math.abs(A[piv][c])) piv = i;
+    const tmp = A[c]; A[c] = A[piv]; A[piv] = tmp;
+    for(let i = c + 1; i < n; i++){ const f = A[i][c] / A[c][c]; for(let k = c; k <= n; k++) A[i][k] -= f * A[c][k]; }
+  }
+  const sol = new Array(n);
+  for(let i = n - 1; i >= 0; i--){
+    let s = A[i][n]; for(let j = i + 1; j < n; j++) s -= A[i][j] * sol[j];
+    sol[i] = s / A[i][i];
+  }
+  const res = names.map((nm, i) => nm + ' = ' + fmt(cl0(sol[i]), 8)).join(', ');
+  return { mode:'連立方程式', expr: eqs.join(' ／ '), result: res, big: res, lines: eqs.map((e, i) => (i + 1) + '）' + e) };
+};
+
+RUN['s-seq'] = () => {
+  const type = $('sq-type').value, a1 = num('sq-a','初項'), d = num('sq-d', type === 'a' ? '公差' : '公比'), n = num('sq-n','項数',{min:1});
+  if(!Number.isInteger(n) || n > 100000) throw new Error('項数は1以上の整数（10万以下）で入力してください');
+  let an, sn; const lines = [];
+  if(type === 'a'){
+    an = a1 + (n - 1) * d; sn = n * (a1 + an) / 2;
+    lines.push('一般項 aₙ = ' + fmt(a1) + ' + (n−1)×' + fmt(d));
+  } else {
+    an = a1 * Math.pow(d, n - 1); sn = d === 1 ? n * a1 : a1 * (1 - Math.pow(d, n)) / (1 - d);
+    lines.push('一般項 aₙ = ' + fmt(a1) + ' × ' + fmt(d) + '^(n−1)');
+    if(Math.abs(d) < 1) lines.push('無限等比級数の和 = ' + fmt(a1 / (1 - d)) + '（|r|<1 のとき収束）');
+  }
+  const first = []; let cur = a1;
+  for(let i = 0; i < Math.min(n, 8); i++){ first.push(fmt(cur, 8)); cur = type === 'a' ? cur + d : cur * d; }
+  lines.push('初項から: ' + first.join(', ') + (n > 8 ? ', …' : ''));
+  lines.push('第' + n + '項までの和 Sₙ = ' + fmt(sn));
+  const big = '第' + n + '項 = ' + fmt(an);
+  return { mode:'数列（' + (type === 'a' ? '等差' : '等比') + '）', expr: 'a₁=' + fmt(a1) + (type === 'a' ? ', d=' : ', r=') + fmt(d) + ', n=' + n, result: big + ' / Sₙ=' + fmt(sn), big, lines };
+};
+
+function bigStr(b){
+  const s = b.toString();
+  if(s.length <= 30) return s;
+  return s[0] + '.' + s.slice(1, 5) + '×10^' + (s.length - 1) + '（' + s.length + '桁）';
+}
+function nCrBig(n, r){
+  if(r < 0 || r > n) return 0n;
+  r = Math.min(r, n - r); let v = 1n;
+  for(let i = 1; i <= r; i++) v = v * BigInt(n - r + i) / BigInt(i);
+  return v;
+}
+RUN['s-comb'] = () => {
+  const n = num('cb-n','n',{min:0}), r = num('cb-r','r',{def:NaN,min:0});
+  if(!Number.isInteger(n) || n > 1000) throw new Error('n は0〜1000の整数で入力してください');
+  let f = 1n; for(let i = 2; i <= n; i++) f *= BigInt(i);
+  const lines = [n + '! = ' + bigStr(f)];
+  let big = n + '! = ' + bigStr(f);
+  if(!isNaN(r)){
+    if(!Number.isInteger(r) || r > 1000) throw new Error('r は0〜1000の整数で入力してください');
+    if(r <= n){
+      let P = 1n; for(let i = 0; i < r; i++) P *= BigInt(n - i);
+      lines.push(n + 'P' + r + ' = ' + bigStr(P)); lines.push(n + 'C' + r + ' = ' + bigStr(nCrBig(n, r)));
+      big = n + 'C' + r + ' = ' + bigStr(nCrBig(n, r));
+    } else lines.push('r > n のため nPr・nCr は 0 通り（定義できません）');
+    lines.push(n + 'Π' + r + '（重複順列 n^r）= ' + bigStr(BigInt(n) ** BigInt(r)));
+    lines.push(n + 'H' + r + '（重複組合せ）= ' + bigStr(n + r - 1 >= 0 ? nCrBig(n + r - 1, r) : 0n));
+  }
+  return { mode:'順列・組合せ', expr: 'n=' + n + (isNaN(r) ? '' : ', r=' + r), result: big, big, lines };
+};
+
+RUN['s-calculus'] = () => {
+  const f = compileGraph('cl-f','f(x)'); if(!f) throw new Error('f(x) を入力してください');
+  const deg = $('cl-ang').value === 'deg';
+  const F = x => f({ x: x, deg: deg });
+  const x0 = num('cl-x0','x',{def:NaN}), a = num('cl-a','下端',{def:NaN}), b = num('cl-b','上端',{def:NaN});
+  const hasD = !isNaN(x0), hasI = !isNaN(a) && !isNaN(b);
+  if(!hasD && !hasI) throw new Error('微分する点 x、または積分区間（下端・上端）を入力してください');
+  if(isNaN(a) !== isNaN(b)) throw new Error('積分は下端と上端の両方を入力してください');
+  const lines = []; const res = [];
+  if(hasD){
+    const h = 1e-3 * Math.max(1, Math.abs(x0));
+    const D = hh => (F(x0 + hh) - F(x0 - hh)) / (2*hh);
+    const d = (4*D(h/2) - D(h)) / 3;
+    const fv = F(x0);
+    if(!isFinite(d) || !isFinite(fv)) throw new Error('その点では微分できません（定義域外・不連続など）');
+    lines.push('f(' + fmt(x0) + ') = ' + fmt(fv, 8)); lines.push("f′(" + fmt(x0) + ') ≒ ' + fmt(cl0(d), 7)); res.push("f′(" + fmt(x0) + ')≒' + fmt(cl0(d), 7));
+  }
+  if(hasI){
+    const N = 2000, h = (b - a) / N; let s = F(a) + F(b);
+    for(let i = 1; i < N; i++) s += F(a + i*h) * (i % 2 ? 4 : 2);
+    const I = s * h / 3;
+    if(!isFinite(I)) throw new Error('この区間では積分できません（定義域外・発散など）');
+    lines.push('∫[' + fmt(a) + ', ' + fmt(b) + '] f(x)dx ≒ ' + fmt(cl0(I), 8)); res.push('∫≒' + fmt(cl0(I), 8));
+  }
+  return { mode:'微分・積分', expr: 'f(x) = ' + $('cl-f').value.trim(), result: res.join(' , '), big: res.join('\n'), lines };
+};
+
+$('tr-mode').addEventListener('change', () => {
+  const sss = $('tr-mode').value === 'sss';
+  $('tr-c-row').hidden = !sss; $('tr-C-row').hidden = sss;
+});
+RUN['s-tri'] = () => {
+  const m = $('tr-mode').value, a = num('tr-a','辺 a',{min:1e-9}), b = num('tr-b','辺 b',{min:1e-9});
+  let c, A, B, C;
+  if(m === 'sss'){
+    c = num('tr-c','辺 c',{min:1e-9});
+    if(a + b <= c || b + c <= a || c + a <= b) throw new Error('三角形が成立しません（2辺の和 > 他の1辺）');
+    A = Math.acos(Math.max(-1, Math.min(1, (b*b + c*c - a*a)/(2*b*c)))) * 180 / Math.PI;
+    B = Math.acos(Math.max(-1, Math.min(1, (a*a + c*c - b*b)/(2*a*c)))) * 180 / Math.PI;
+    C = 180 - A - B;
+  } else {
+    C = num('tr-C','角 C',{min:1e-6}); if(C >= 180) throw new Error('角 C は 0°〜180° 未満にしてください');
+    c = Math.sqrt(a*a + b*b - 2*a*b*Math.cos(rad(C)));
+    A = Math.acos(Math.max(-1, Math.min(1, (b*b + c*c - a*a)/(2*b*c)))) * 180 / Math.PI;
+    B = 180 - A - C;
+  }
+  const s = (a + b + c)/2, area = Math.sqrt(Math.max(0, s*(s-a)*(s-b)*(s-c)));
+  const R = c / (2 * Math.sin(rad(C))), r = area / s;
+  const big = '面積 S = ' + fmt(area, 7);
+  return { mode:'三角形の計算', expr: 'a=' + fmt(a) + ', b=' + fmt(b) + ', c=' + fmt(c, 6), result: big, big,
+    lines: ['辺: a=' + fmt(a,6) + ', b=' + fmt(b,6) + ', c=' + fmt(c,6),
+      '角: A=' + fmt(A,6) + '°, B=' + fmt(B,6) + '°, C=' + fmt(C,6) + '°',
+      '周の長さ = ' + fmt(a+b+c, 7) + '　外接円半径 R = ' + fmt(R, 6) + '　内接円半径 r = ' + fmt(r, 6)] };
+};
+
+RUN['s-stat'] = () => {
+  const raw = $('st-data').value.trim(); if(!raw) throw new Error('データを入力してください');
+  if(raw.length > 5000) throw new Error('入力が長すぎます（5000文字以内にしてください）');
+  const arr = raw.split(/[\s,，、]+/).filter(Boolean).map(x => { const v = Number(x); if(!isFinite(v)) throw new Error('数値以外が含まれています: ' + x); return v; });
+  if(!arr.length) throw new Error('データを入力してください');
+  if(arr.length > 1000) throw new Error('データ数は1000個以内にしてください');
+  const n = arr.length, sum = arr.reduce((s,x)=>s+x, 0), mean = sum / n;
+  const v2 = arr.reduce((s,x)=>s+(x-mean)*(x-mean), 0) / n, sd = Math.sqrt(v2);
+  const sorted = arr.slice().sort((a,b)=>a-b);
+  const med = n % 2 ? sorted[(n-1)/2] : (sorted[n/2 - 1] + sorted[n/2]) / 2;
+  const big = '平均 = ' + fmt(mean, 7);
+  return { mode:'統計計算', expr: n + '個のデータ', result: big, big,
+    lines: ['データ数: ' + n + '　合計: ' + fmt(sum), '中央値: ' + fmt(med) + '　最小: ' + fmt(sorted[0]) + '　最大: ' + fmt(sorted[n-1]),
+      '分散: ' + fmt(v2, 7) + '　標準偏差 σ: ' + fmt(sd, 7)] };
+};
+
+RUN['s-base'] = () => {
+  const base = Number($('bs-from').value), raw = $('bs-val').value.trim().toUpperCase();
+  if(!raw) throw new Error('値を入力してください');
+  const re = base === 2 ? /^-?[01]+$/ : base === 8 ? /^-?[0-7]+$/ : base === 10 ? /^-?[0-9]+$/ : /^-?[0-9A-F]+$/;
+  if(!re.test(raw)) throw new Error(base + '進数として正しい整数を入力してください');
+  const v = parseInt(raw, base);
+  if(!Number.isSafeInteger(v)) throw new Error('値が大きすぎます');
+  const big = '10進: ' + v;
+  return { mode:'進数変換', expr: raw + ' (' + base + '進)', result: '16進:' + v.toString(16).toUpperCase(), big,
+    lines: ['2進数: ' + v.toString(2), '8進数: ' + v.toString(8), '10進数: ' + v.toString(10), '16進数: ' + v.toString(16).toUpperCase()] };
+};
+
+RUN['s-log'] = () => {
+  const a = num('lg-a','底 a'), b = num('lg-b','真数 b');
+  if(a <= 0 || a === 1) throw new Error('底 a は 0より大きく 1以外にしてください');
+  if(b <= 0) throw new Error('真数 b は 0より大きくしてください');
+  const lg = Math.log(b) / Math.log(a), rt = Math.pow(b, 1/a);
+  const big = 'log_' + fmt(a) + '(' + fmt(b) + ') = ' + fmt(lg, 8);
+  return { mode:'対数・累乗根', expr: 'a=' + fmt(a) + ', b=' + fmt(b), result: big, big,
+    lines: ['累乗根 ' + fmt(a) + '√' + fmt(b) + ' = ' + fmt(rt, 8), '自然対数 ln(' + fmt(b) + ') = ' + fmt(Math.log(b), 8)] };
+};
+
+/* グラフ補助：プリセット */
+$('g-presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  $('g-f1').value = b.dataset.p; $('g-f2').value = '';
+  G.xmin = -10; G.xmax = 10; G.ymin = -10; G.ymax = 10; writeRange();
+  runPanel('s-graph', false);
+});
+
+/* ====================================================================
+   理科：公式の穴埋め（空欄にした1つを求める）
+==================================================================== */
+const NA = 6.02e23, R_GAS = 8.31, G_ACC = 9.8;
+const rad = d => d * Math.PI / 180;
+const SCI = {
+  chem: [
+    { id:'molm', tab:'mol(質量)', name:'物質量と質量', eq:'n = m ÷ M', note:'M：モル質量（原子量・分子量にg/molをつけたもの）。例：H₂O = 18 g/mol',
+      vars:[['n','物質量','mol'],['m','質量','g'],['M','モル質量','g/mol']],
+      solve:{ n:v=>v.m/v.M, m:v=>v.n*v.M, M:v=>v.m/v.n } },
+    { id:'molg', tab:'mol(気体)', name:'物質量と気体の体積', eq:'V = n × 22.4', note:'標準状態（0℃・1.013×10⁵ Pa）の気体 1 mol = 22.4 L',
+      vars:[['V','気体の体積','L'],['n','物質量','mol']],
+      solve:{ V:v=>v.n*22.4, n:v=>v.V/22.4 } },
+    { id:'moln', tab:'mol(粒子)', name:'物質量と粒子の個数', eq:'N = n × 6.02×10²³', note:'アボガドロ定数 6.02×10²³ /mol。個数は 1.2e24 のように入力できます。',
+      vars:[['N','粒子の個数','個'],['n','物質量','mol']],
+      solve:{ N:v=>v.n*NA, n:v=>v.N/NA } },
+    { id:'conc', tab:'モル濃度', name:'モル濃度', eq:'c = n ÷ V', note:'V は溶液の体積（L）。mL の場合は 1000 で割って L にします。',
+      vars:[['c','モル濃度','mol/L'],['n','溶質の物質量','mol'],['V','溶液の体積','L']],
+      solve:{ c:v=>v.n/v.V, n:v=>v.c*v.V, V:v=>v.n/v.c } },
+    { id:'wpct', tab:'質量％', name:'質量パーセント濃度', eq:'w = 溶質 ÷ 溶液 × 100', note:'溶液の質量 = 溶質の質量 + 溶媒の質量',
+      vars:[['w','質量パーセント濃度','％'],['s','溶質の質量','g'],['S','溶液の質量','g']],
+      solve:{ w:v=>v.s/v.S*100, s:v=>v.w*v.S/100, S:v=>v.s*100/v.w } },
+    { id:'gas', tab:'PV=nRT', name:'気体の状態方程式', eq:'PV = nRT', note:'R = 8.31 kPa・L/(mol・K)。T は絶対温度（K = ℃ + 273）。',
+      vars:[['P','圧力','kPa'],['V','体積','L'],['n','物質量','mol'],['T','絶対温度','K']],
+      solve:{ P:v=>v.n*R_GAS*v.T/v.V, V:v=>v.n*R_GAS*v.T/v.P, n:v=>v.P*v.V/(R_GAS*v.T), T:v=>v.P*v.V/(v.n*R_GAS) } },
+    { id:'ph', tab:'pH(H⁺)', name:'pH と水素イオン濃度', eq:'pH = −log[H⁺]', note:'[H⁺] は mol/L。1.0e-3 のように入力できます。',
+      vars:[['pH','pH',''],['H','[H⁺]','mol/L']],
+      solve:{ pH:v=>-Math.log10(v.H), H:v=>Math.pow(10, -v.pH) } },
+    { id:'poh', tab:'pH(OH⁻)', name:'pH と水酸化物イオン濃度', eq:'pH = 14 + log[OH⁻]', note:'25℃で pH + pOH = 14。[OH⁻] は mol/L。',
+      vars:[['pH','pH',''],['OH','[OH⁻]','mol/L']],
+      solve:{ pH:v=>14 + Math.log10(v.OH), OH:v=>Math.pow(10, v.pH - 14) } },
+    { id:'acid', tab:'酸の[H⁺]', name:'酸の水素イオン濃度', eq:'[H⁺] = c × 価数 × α', note:'α：電離度（強酸は1）。求めた [H⁺] は「pH(H⁺)」へ。',
+      vars:[['H','[H⁺]','mol/L'],['c','酸のモル濃度','mol/L'],['z','価数',''],['a','電離度 α','']],
+      solve:{ H:v=>v.c*v.z*v.a, c:v=>v.H/(v.z*v.a), z:v=>v.H/(v.c*v.a), a:v=>v.H/(v.c*v.z) } }
+  ],
+  phys: [
+    { id:'spd', tab:'速さ', name:'速さ・距離・時間', eq:'v = x ÷ t', note:'km/h と m/s：36 km/h = 10 m/s（÷3.6）。',
+      vars:[['v','速さ','m/s'],['x','距離','m'],['t','時間','s']],
+      solve:{ v:v=>v.x/v.t, x:v=>v.v*v.t, t:v=>v.x/v.v } },
+    { id:'eq1', tab:'v=v₀+at', name:'等加速度直線運動①', eq:'v = v₀ + at', note:'v₀：初速度、a：加速度、t：時間。',
+      vars:[['v','速度 v','m/s'],['v0','初速度 v₀','m/s'],['a','加速度 a','m/s²'],['t','時間 t','s']],
+      solve:{ v:q=>q.v0+q.a*q.t, v0:q=>q.v-q.a*q.t, a:q=>(q.v-q.v0)/q.t, t:q=>(q.v-q.v0)/q.a } },
+    { id:'eq2', tab:'x=v₀t+½at²', name:'等加速度直線運動②', eq:'x = v₀t + ½at²', note:'時間 t を求める場合は、正で小さい方の解を表示します。',
+      vars:[['x','変位 x','m'],['v0','初速度 v₀','m/s'],['a','加速度 a','m/s²'],['t','時間 t','s']],
+      solve:{ x:q=>q.v0*q.t+0.5*q.a*q.t*q.t, v0:q=>(q.x-0.5*q.a*q.t*q.t)/q.t, a:q=>2*(q.x-q.v0*q.t)/(q.t*q.t),
+        t:q=>{
+          if(q.a === 0) return q.x/q.v0;
+          const D = q.v0*q.v0 + 2*q.a*q.x; if(D < 0) return NaN;
+          const s = Math.sqrt(D), c = [(-q.v0+s)/q.a, (-q.v0-s)/q.a].filter(t => t > 0);
+          return c.length ? Math.min.apply(null, c) : NaN;
+        } } },
+    { id:'eq3', tab:'v²−v₀²=2ax', name:'等加速度直線運動③', eq:'v² − v₀² = 2ax', note:'時間が分からないときに使う式。v・v₀ を求める場合は正の値を表示します。',
+      vars:[['v','速度 v','m/s'],['v0','初速度 v₀','m/s'],['a','加速度 a','m/s²'],['x','変位 x','m']],
+      solve:{ v:q=>Math.sqrt(q.v0*q.v0+2*q.a*q.x), v0:q=>Math.sqrt(q.v*q.v-2*q.a*q.x),
+        a:q=>(q.v*q.v-q.v0*q.v0)/(2*q.x), x:q=>(q.v*q.v-q.v0*q.v0)/(2*q.a) } },
+    { id:'fma', tab:'F=ma', name:'運動方程式', eq:'F = ma', note:'力 F[N] = 質量 m[kg] × 加速度 a[m/s²]。',
+      vars:[['F','力','N'],['m','質量','kg'],['a','加速度','m/s²']],
+      solve:{ F:v=>v.m*v.a, m:v=>v.F/v.a, a:v=>v.F/v.m } },
+    { id:'work', tab:'仕事', name:'仕事', eq:'W = F x cosθ', note:'θ：力と移動方向のなす角（度）。θ=0°なら W = Fx。',
+      vars:[['W','仕事','J'],['F','力','N'],['x','移動距離','m'],['th','角度 θ','°']],
+      solve:{ W:v=>v.F*v.x*Math.cos(rad(v.th)), F:v=>v.W/(v.x*Math.cos(rad(v.th))), x:v=>v.W/(v.F*Math.cos(rad(v.th))),
+        th:v=>{ const c = v.W/(v.F*v.x); return Math.abs(c) > 1 ? NaN : Math.acos(c)*180/Math.PI; } } },
+    { id:'ke', tab:'運動エネルギー', name:'運動エネルギー', eq:'K = ½mv²', note:'質量 m[kg]、速さ v[m/s]、エネルギー K[J]。',
+      vars:[['K','運動エネルギー','J'],['m','質量','kg'],['v','速さ','m/s']],
+      solve:{ K:q=>0.5*q.m*q.v*q.v, m:q=>2*q.K/(q.v*q.v), v:q=>Math.sqrt(2*q.K/q.m) } },
+    { id:'pe', tab:'位置エネルギー', name:'重力による位置エネルギー', eq:'U = mgh', note:'重力加速度 g = 9.8 m/s²。',
+      vars:[['U','位置エネルギー','J'],['m','質量','kg'],['h','高さ','m']],
+      solve:{ U:q=>q.m*G_ACC*q.h, m:q=>q.U/(G_ACC*q.h), h:q=>q.U/(q.m*G_ACC) } },
+    { id:'ohm', tab:'V=RI', name:'オームの法則', eq:'V = RI', note:'電圧 V[V]、抵抗 R[Ω]、電流 I[A]。',
+      vars:[['V','電圧','V'],['R','抵抗','Ω'],['I','電流','A']],
+      solve:{ V:q=>q.R*q.I, R:q=>q.V/q.I, I:q=>q.V/q.R } },
+    { id:'pow', tab:'電力', name:'電力', eq:'P = VI', note:'電力 P[W]、電圧 V[V]、電流 I[A]。電力量[J] = P × 時間[s]。',
+      vars:[['P','電力','W'],['V','電圧','V'],['I','電流','A']],
+      solve:{ P:q=>q.V*q.I, V:q=>q.P/q.I, I:q=>q.P/q.V } },
+    { id:'wave', tab:'波 v=fλ', name:'波の基本式', eq:'v = fλ', note:'波の速さ v[m/s]、振動数 f[Hz]、波長 λ[m]。',
+      vars:[['v','波の速さ','m/s'],['f','振動数 f','Hz'],['l','波長 λ','m']],
+      solve:{ v:q=>q.f*q.l, f:q=>q.v/q.l, l:q=>q.v/q.f } },
+    { id:'per', tab:'周期', name:'周期と振動数', eq:'f = 1 ÷ T', note:'周期 T[s]、振動数 f[Hz]。',
+      vars:[['f','振動数 f','Hz'],['T','周期 T','s']],
+      solve:{ f:q=>1/q.T, T:q=>1/q.f } }
+  ]
+};
+function buildScience(){
+  const holder = $('sc-panels');
+  Object.keys(SCI).forEach(domain => {
+    const tabs = $('sc-tabs-' + domain);
+    SCI[domain].forEach((f, idx) => {
+      const pid = 'sc-' + f.id;
+      const tb = document.createElement('button'); tb.textContent = f.tab; tb.dataset.target = pid;
+      if(idx === 0 && domain === 'chem') tb.classList.add('active');
+      tabs.appendChild(tb);
+
+      const p = document.createElement('div'); p.className = 'panel'; p.id = pid; p.dataset.group = 'science'; p.dataset.domain = domain;
+      p.hidden = !(idx === 0 && domain === 'chem');
+      const h = document.createElement('h3'); h.textContent = f.name; p.appendChild(h);
+      const eq = document.createElement('div'); eq.className = 'eq'; eq.textContent = f.eq; p.appendChild(eq);
+      const note = document.createElement('div'); note.className = 'note'; note.textContent = f.note + '　★求めたい1つを空欄にして計算！'; p.appendChild(note);
+      f.vars.forEach(v => {
+        const row = document.createElement('div'); row.className = 'row';
+        const lb = document.createElement('label'); lb.textContent = v[1]; lb.htmlFor = pid + '-' + v[0];
+        const inp = document.createElement('input'); inp.id = pid + '-' + v[0]; inp.type = 'text'; inp.inputMode = 'text'; inp.placeholder = '空欄＝求める値'; inp.autocomplete = 'off';
+        const un = document.createElement('span'); un.className = 'unit'; un.textContent = v[2];
+        row.appendChild(lb); row.appendChild(inp); row.appendChild(un); p.appendChild(row);
+      });
+      const bt = document.createElement('div'); bt.className = 'btns';
+      const b1 = document.createElement('button'); b1.className = 'btn main'; b1.textContent = '計算'; b1.dataset.run = pid;
+      const b2 = document.createElement('button'); b2.className = 'btn'; b2.textContent = 'クリア'; b2.dataset.clear = pid;
+      bt.appendChild(b1); bt.appendChild(b2); p.appendChild(bt);
+      const rs = document.createElement('div'); rs.className = 'result'; rs.id = 'r-' + pid; p.appendChild(rs);
+      holder.appendChild(p);
+
+      RUN[pid] = () => {
+        const vals = {}, blanks = [], known = [];
+        f.vars.forEach(v => {
+          const el = $(pid + '-' + v[0]);
+          const raw = el.value.trim().replace(/[,，]/g,'');
+          if(raw === ''){ blanks.push(v); return; }
+          const n = Number(raw);
+          if(!isFinite(n)) throw new Error(v[1] + 'は数値で入力してください');
+          vals[v[0]] = n; known.push(v[0] + ' = ' + raw + (v[2] ? ' ' + v[2] : ''));
+        });
+        if(blanks.length !== 1) throw new Error('求めたい値の欄を「1つだけ」空欄にしてください（今は' + blanks.length + '個空欄）');
+        const t = blanks[0];
+        const r = f.solve[t[0]](vals);
+        if(typeof r !== 'number' || !isFinite(r)) throw new Error('計算できません（0で割る・ルートの中が負など。入力値を確認してください）');
+        const ans = t[0] + ' = ' + fmt(r, 6) + (t[2] ? ' ' + t[2] : '');
+        return { mode: (domain === 'chem' ? '化学：' : '物理：') + f.name, expr: f.eq + '　［' + known.join(', ') + '］', result: ans, big: ans,
+          lines: [t[1] + ' を求めました', f.eq] };
+      };
+    });
+  });
+}
+/* 公式の追加（化学・物理） */
+function pr(res, fs){
+  const o = {}; o[res] = q => fs.reduce((s, k) => s * q[k], 1);
+  fs.forEach(k => { o[k] = q => q[res] / fs.filter(x => x !== k).reduce((s, x) => s * q[x], 1); });
+  return o;
+}
+function eqp(L, Rr){
+  const o = {};
+  L.forEach(k => { o[k] = q => Rr.reduce((s, x) => s * q[x], 1) / L.filter(x => x !== k).reduce((s, x) => s * q[x], 1); });
+  Rr.forEach(k => { o[k] = q => L.reduce((s, x) => s * q[x], 1) / Rr.filter(x => x !== k).reduce((s, x) => s * q[x], 1); });
+  return o;
+}
+function sm(res, ks){
+  const o = {}; o[res] = q => ks.reduce((s, k) => s + q[k], 0);
+  ks.forEach(k => { o[k] = q => q[res] - ks.filter(x => x !== k).reduce((s, x) => s + q[x], 0); });
+  return o;
+}
+const F_FARA = 9.65e4, G_UNI = 6.67e-11, K_COUL = 9.0e9, TWO_PI = 2 * Math.PI;
+SCI.chem.push(
+  { id:'dil', tab:'希釈', name:'希釈（水で薄める）', eq:'c₁V₁ = c₂V₂', note:'薄める前後で溶質の物質量は変わりません。体積は前後で同じ単位ならmLでもOK。',
+    vars:[['c1','薄める前の濃度','mol/L'],['V1','薄める前の体積','L'],['c2','薄めた後の濃度','mol/L'],['V2','薄めた後の体積','L']], solve:eqp(['c1','V1'],['c2','V2']) },
+  { id:'neut', tab:'中和', name:'中和の量的関係', eq:'a·c₁·V₁ = b·c₂·V₂', note:'酸のH⁺の物質量 = 塩基のOH⁻の物質量。a・b は酸・塩基の価数、V は同じ単位ならmLでもOK。',
+    vars:[['a','酸の価数 a',''],['c1','酸のモル濃度','mol/L'],['V1','酸の体積','L'],['b','塩基の価数 b',''],['c2','塩基のモル濃度','mol/L'],['V2','塩基の体積','L']], solve:eqp(['a','c1','V1'],['b','c2','V2']) },
+  { id:'dens', tab:'密度', name:'密度', eq:'d = m ÷ V', note:'水の密度は 1.0 g/cm³。',
+    vars:[['d','密度','g/cm³'],['m','質量','g'],['V','体積','cm³']], solve:eqp(['d','V'],['m']) },
+  { id:'c10', tab:'質量％→mol/L', name:'質量％濃度からモル濃度', eq:'c = 10dw ÷ M', note:'d：溶液の密度(g/cm³)、w：質量パーセント濃度(％)、M：溶質のモル質量(g/mol)。',
+    vars:[['c','モル濃度','mol/L'],['d','溶液の密度','g/cm³'],['w','質量パーセント濃度','％'],['M','モル質量','g/mol']],
+    solve:{ c:q=>10*q.d*q.w/q.M, d:q=>q.c*q.M/(10*q.w), w:q=>q.c*q.M/(10*q.d), M:q=>10*q.d*q.w/q.c } },
+  { id:'heat', tab:'熱量', name:'熱量（比熱）', eq:'Q = mcΔT', note:'水の比熱 4.18 J/(g・K)。ΔT は温度変化(K＝℃の差)。',
+    vars:[['Q','熱量','J'],['m','質量','g'],['c','比熱','J/(g・K)'],['dT','温度変化 ΔT','K']], solve:pr('Q',['m','c','dT']) },
+  { id:'rxn', tab:'反応熱', name:'反応熱', eq:'Q = n × ΔH', note:'ΔH：1 mol あたりの反応熱（kJ/mol）。',
+    vars:[['Q','熱量','kJ'],['n','物質量','mol'],['H','反応熱 ΔH','kJ/mol']], solve:pr('Q',['n','H']) },
+  { id:'bp', tab:'沸点上昇・凝固点降下', name:'沸点上昇・凝固点降下', eq:'Δt = K × m', note:'m：質量モル濃度(mol/kg)。電解質は電離後の粒子の総量で考える。水：K沸点=0.52、K凝固点=1.85 K・kg/mol。',
+    vars:[['dt','温度変化 Δt','K'],['K','モル沸点上昇/凝固点降下','K・kg/mol'],['m','質量モル濃度','mol/kg']], solve:pr('dt',['K','m']) },
+  { id:'osm', tab:'浸透圧', name:'浸透圧（ファントホッフの式）', eq:'Π = cRT', note:'R = 8.31 kPa・L/(mol・K)。c：モル濃度、T：絶対温度。',
+    vars:[['Pi','浸透圧 Π','kPa'],['c','モル濃度','mol/L'],['T','絶対温度','K']],
+    solve:{ Pi:q=>q.c*R_GAS*q.T, c:q=>q.Pi/(R_GAS*q.T), T:q=>q.Pi/(q.c*R_GAS) } },
+  { id:'elec', tab:'電気分解', name:'電気分解（ファラデーの法則）', eq:'m = M·I·t ÷ (z·F)', note:'F = 9.65×10⁴ C/mol。z：電子の数（Cu²⁺なら2）。t は秒。',
+    vars:[['m','析出量','g'],['M','モル質量','g/mol'],['I','電流','A'],['t','時間','s'],['z','電子の数 z','']],
+    solve:{ m:q=>q.M*q.I*q.t/(q.z*F_FARA), M:q=>q.m*q.z*F_FARA/(q.I*q.t), I:q=>q.m*q.z*F_FARA/(q.M*q.t), t:q=>q.m*q.z*F_FARA/(q.M*q.I), z:q=>q.M*q.I*q.t/(q.m*F_FARA) } },
+  { id:'boyle', tab:'ボイル・シャルル', name:'ボイル・シャルルの法則', eq:'P₁V₁/T₁ = P₂V₂/T₂', note:'T は絶対温度(K)。P・V の単位は前後で揃えます。',
+    vars:[['P1','変化前の圧力','kPa'],['V1','変化前の体積','L'],['T1','変化前の温度','K'],['P2','変化後の圧力','kPa'],['V2','変化後の体積','L'],['T2','変化後の温度','K']], solve:eqp(['P1','V1','T2'],['P2','V2','T1']) },
+  { id:'pp', tab:'分圧', name:'混合気体の分圧', eq:'Pᵢ = P × nᵢ ÷ n', note:'分圧 = 全圧 × モル分率。',
+    vars:[['Pi','成分の分圧','kPa'],['P','全圧','kPa'],['ni','成分の物質量','mol'],['n','全物質量','mol']], solve:eqp(['Pi','n'],['P','ni']) },
+  { id:'weak', tab:'弱酸のpH', name:'弱酸の水素イオン濃度・電離定数', eq:'[H⁺] = √(c·Kₐ)', note:'電離度 α≪1 の近似。求めた [H⁺] から pH も確認できます（pH = −log[H⁺]）。',
+    vars:[['H','[H⁺]','mol/L'],['c','酸のモル濃度 c','mol/L'],['Ka','電離定数 Kₐ','mol/L']],
+    solve:{ H:q=>Math.sqrt(q.c*q.Ka), c:q=>q.H*q.H/q.Ka, Ka:q=>q.H*q.H/q.c } },
+  { id:'hess', tab:'反応熱(生成熱)', name:'反応熱と生成熱', eq:'ΔH = 生成物の生成熱和 − 反応物の生成熱和', note:'反応熱 Q = 生成物の生成熱の和 − 反応物の生成熱の和。',
+    vars:[['Q','反応熱 Q','kJ'],['P','生成物の生成熱の和','kJ'],['R','反応物の生成熱の和','kJ']],
+    solve:{ Q:q=>q.P-q.R, P:q=>q.Q+q.R, R:q=>q.P-q.Q } }
+);
+SCI.phys.push(
+  { id:'ff1', tab:'自由落下 v', name:'自由落下（速さ）', eq:'v = gt', note:'g = 9.8 m/s²（初速度0）。',
+    vars:[['v','速さ','m/s'],['t','時間','s']], solve:{ v:q=>G_ACC*q.t, t:q=>q.v/G_ACC } },
+  { id:'ff2', tab:'自由落下 y', name:'自由落下（落下距離）', eq:'y = ½gt²', note:'g = 9.8 m/s²（初速度0）。',
+    vars:[['y','落下距離','m'],['t','時間','s']], solve:{ y:q=>0.5*G_ACC*q.t*q.t, t:q=>Math.sqrt(2*q.y/G_ACC) } },
+  { id:'mom', tab:'運動量', name:'運動量', eq:'p = mv', note:'', vars:[['p','運動量','kg・m/s'],['m','質量','kg'],['v','速さ','m/s']], solve:pr('p',['m','v']) },
+  { id:'imp', tab:'力積', name:'力積と運動量変化', eq:'FΔt = mΔv', note:'Δv：速度の変化。',
+    vars:[['F','力','N'],['t','力を加えた時間 Δt','s'],['m','質量','kg'],['dv','速度変化 Δv','m/s']], solve:eqp(['F','t'],['m','dv']) },
+  { id:'circ', tab:'円運動 v=rω', name:'等速円運動（速さ）', eq:'v = rω', note:'ω：角速度(rad/s)。周期Tなら ω = 2π/T。',
+    vars:[['v','速さ','m/s'],['r','半径','m'],['w','角速度 ω','rad/s']], solve:pr('v',['r','w']) },
+  { id:'cent', tab:'向心力', name:'向心力', eq:'F = mv² ÷ r', note:'円運動の中心向きの力。',
+    vars:[['F','向心力','N'],['m','質量','kg'],['v','速さ','m/s'],['r','半径','m']],
+    solve:{ F:q=>q.m*q.v*q.v/q.r, m:q=>q.F*q.r/(q.v*q.v), v:q=>Math.sqrt(q.F*q.r/q.m), r:q=>q.m*q.v*q.v/q.F } },
+  { id:'grav', tab:'万有引力', name:'万有引力', eq:'F = G·m₁m₂ ÷ r²', note:'G = 6.67×10⁻¹¹ N・m²/kg²。質量は 5.97e24 のように入力できます。',
+    vars:[['F','引力','N'],['m1','質量 m₁','kg'],['m2','質量 m₂','kg'],['r','距離','m']],
+    solve:{ F:q=>G_UNI*q.m1*q.m2/(q.r*q.r), m1:q=>q.F*q.r*q.r/(G_UNI*q.m2), m2:q=>q.F*q.r*q.r/(G_UNI*q.m1), r:q=>Math.sqrt(G_UNI*q.m1*q.m2/q.F) } },
+  { id:'hook', tab:'フックの法則', name:'フックの法則', eq:'F = kx', note:'k：ばね定数、x：伸び（縮み）。',
+    vars:[['F','弾性力','N'],['k','ばね定数','N/m'],['x','伸び','m']], solve:pr('F',['k','x']) },
+  { id:'elas', tab:'弾性エネルギー', name:'弾性力による位置エネルギー', eq:'U = ½kx²', note:'',
+    vars:[['U','弾性エネルギー','J'],['k','ばね定数','N/m'],['x','伸び','m']], solve:{ U:q=>0.5*q.k*q.x*q.x, k:q=>2*q.U/(q.x*q.x), x:q=>Math.sqrt(2*q.U/q.k) } },
+  { id:'spr', tab:'ばね振り子', name:'単振動（ばね振り子の周期）', eq:'T = 2π√(m ÷ k)', note:'',
+    vars:[['T','周期','s'],['m','質量','kg'],['k','ばね定数','N/m']], solve:{ T:q=>TWO_PI*Math.sqrt(q.m/q.k), m:q=>q.k*Math.pow(q.T/TWO_PI, 2), k:q=>q.m*Math.pow(TWO_PI/q.T, 2) } },
+  { id:'pend', tab:'単振り子', name:'単振り子の周期', eq:'T = 2π√(l ÷ g)', note:'g = 9.8 m/s²。',
+    vars:[['T','周期','s'],['l','糸の長さ','m']], solve:{ T:q=>TWO_PI*Math.sqrt(q.l/G_ACC), l:q=>G_ACC*Math.pow(q.T/TWO_PI, 2) } },
+  { id:'fric', tab:'摩擦力', name:'摩擦力', eq:'f = μN', note:'μ：摩擦係数、N：垂直抗力。',
+    vars:[['f','摩擦力','N'],['mu','摩擦係数 μ',''],['N','垂直抗力','N']], solve:pr('f',['mu','N']) },
+  { id:'prs', tab:'圧力', name:'圧力', eq:'P = F ÷ S', note:'1 Pa = 1 N/m²。',
+    vars:[['P','圧力','Pa'],['F','力','N'],['S','面積','m²']], solve:eqp(['P','S'],['F']) },
+  { id:'buoy', tab:'浮力', name:'浮力（アルキメデス）', eq:'F = ρVg', note:'ρ：流体の密度（水 1000 kg/m³）、V：沈んでいる体積。g = 9.8。',
+    vars:[['F','浮力','N'],['rho','流体の密度 ρ','kg/m³'],['V','排除した体積','m³']], solve:{ F:q=>q.rho*q.V*G_ACC, rho:q=>q.F/(q.V*G_ACC), V:q=>q.F/(q.rho*G_ACC) } },
+  { id:'pwr', tab:'仕事率', name:'仕事率', eq:'P = W ÷ t', note:'1 W = 1 J/s。',
+    vars:[['P','仕事率','W'],['W','仕事','J'],['t','時間','s']], solve:eqp(['P','t'],['W']) },
+  { id:'qh', tab:'熱量(物理)', name:'熱量（比熱・熱容量）', eq:'Q = mcΔT', note:'水の比熱 4200 J/(kg・K)。',
+    vars:[['Q','熱量','J'],['m','質量','kg'],['c','比熱','J/(kg・K)'],['dT','温度変化','K']], solve:pr('Q',['m','c','dT']) },
+  { id:'rser', tab:'抵抗(直列)', name:'抵抗の直列接続', eq:'R = R₁ + R₂', note:'', vars:[['R','合成抵抗','Ω'],['R1','抵抗 R₁','Ω'],['R2','抵抗 R₂','Ω']], solve:sm('R',['R1','R2']) },
+  { id:'rpar', tab:'抵抗(並列)', name:'抵抗の並列接続', eq:'1/R = 1/R₁ + 1/R₂', note:'',
+    vars:[['R','合成抵抗','Ω'],['R1','抵抗 R₁','Ω'],['R2','抵抗 R₂','Ω']],
+    solve:{ R:q=>1/(1/q.R1 + 1/q.R2), R1:q=>1/(1/q.R - 1/q.R2), R2:q=>1/(1/q.R - 1/q.R1) } },
+  { id:'rho', tab:'電気抵抗', name:'電気抵抗（抵抗率）', eq:'R = ρL ÷ S', note:'ρ：抵抗率(Ω・m)、L：長さ、S：断面積。',
+    vars:[['R','抵抗','Ω'],['rho','抵抗率 ρ','Ω・m'],['L','長さ','m'],['S','断面積','m²']], solve:eqp(['rho','L'],['R','S']) },
+  { id:'joule', tab:'ジュール熱', name:'ジュール熱', eq:'Q = I²Rt', note:'',
+    vars:[['Q','発熱量','J'],['I','電流','A'],['R','抵抗','Ω'],['t','時間','s']],
+    solve:{ Q:q=>q.I*q.I*q.R*q.t, I:q=>Math.sqrt(q.Q/(q.R*q.t)), R:q=>q.Q/(q.I*q.I*q.t), t:q=>q.Q/(q.I*q.I*q.R) } },
+  { id:'wh', tab:'電力量', name:'電力量', eq:'W = Pt', note:'1 kWh = 3.6×10⁶ J。',
+    vars:[['W','電力量','J'],['P','電力','W'],['t','時間','s']], solve:pr('W',['P','t']) },
+  { id:'cap', tab:'コンデンサー', name:'コンデンサー', eq:'Q = CV', note:'C：電気容量(F)、Q：電気量(C)。',
+    vars:[['Q','電気量','C'],['C','電気容量','F'],['V','電圧','V']], solve:pr('Q',['C','V']) },
+  { id:'coul', tab:'クーロンの法則', name:'クーロンの法則', eq:'F = k·q₁q₂ ÷ r²', note:'k = 9.0×10⁹ N・m²/C²。',
+    vars:[['F','静電気力','N'],['q1','電気量 q₁','C'],['q2','電気量 q₂','C'],['r','距離','m']],
+    solve:{ F:q=>K_COUL*q.q1*q.q2/(q.r*q.r), q1:q=>q.F*q.r*q.r/(K_COUL*q.q2), q2:q=>q.F*q.r*q.r/(K_COUL*q.q1), r:q=>Math.sqrt(K_COUL*q.q1*q.q2/q.F) } },
+  { id:'refr', tab:'屈折', name:'光の屈折（スネルの法則）', eq:'n₁ sinθ₁ = n₂ sinθ₂', note:'角度は度(°)。空気 n=1.0、水 n≒1.33、ガラス n≒1.5。',
+    vars:[['n1','屈折率 n₁',''],['t1','入射角 θ₁','°'],['n2','屈折率 n₂',''],['t2','屈折角 θ₂','°']],
+    solve:{ n1:q=>q.n2*Math.sin(rad(q.t2))/Math.sin(rad(q.t1)), n2:q=>q.n1*Math.sin(rad(q.t1))/Math.sin(rad(q.t2)),
+      t1:q=>{ const s = q.n2*Math.sin(rad(q.t2))/q.n1; return Math.abs(s) > 1 ? NaN : Math.asin(s)*180/Math.PI; },
+      t2:q=>{ const s = q.n1*Math.sin(rad(q.t1))/q.n2; return Math.abs(s) > 1 ? NaN : Math.asin(s)*180/Math.PI; } } },
+  { id:'lens', tab:'レンズ', name:'レンズの式', eq:'1/a + 1/b = 1/f', note:'a：物体までの距離、b：像までの距離、f：焦点距離（凸レンズ f>0）。実像なら b>0、虚像なら b<0。',
+    vars:[['a','物体までの距離 a','cm'],['b','像までの距離 b','cm'],['f','焦点距離 f','cm']],
+    solve:{ a:q=>1/(1/q.f - 1/q.b), b:q=>1/(1/q.f - 1/q.a), f:q=>1/(1/q.a + 1/q.b) } },
+  { id:'dop', tab:'ドップラー', name:'ドップラー効果（音）', eq:"f' = (V − vₒ) ÷ (V − vₛ) × f", note:'音の向きを正とします。遠ざかる場合は負の値を入力（音速 V ≒ 340 m/s）。',
+    vars:[['fp',"観測される振動数 f'",'Hz'],['f','音源の振動数 f','Hz'],['V','音速 V','m/s'],['vo','観測者の速度 vₒ','m/s'],['vs','音源の速度 vₛ','m/s']],
+    solve:{ fp:q=>(q.V-q.vo)/(q.V-q.vs)*q.f, f:q=>q.fp*(q.V-q.vs)/(q.V-q.vo),
+      vo:q=>q.V-q.fp*(q.V-q.vs)/q.f, vs:q=>q.V-(q.V-q.vo)*q.f/q.fp, V:q=>(q.fp*q.vs-q.f*q.vo)/(q.fp-q.f) } },
+  { id:'res_op', tab:'気柱・弦の共鳴', name:'弦・開管の基本振動数', eq:'f₁ = v ÷ (2L)', note:'閉管の基本振動数は f₁ = v ÷ (4L)（この値の半分）。',
+    vars:[['f1','基本振動数 f₁','Hz'],['v','波の速さ v','m/s'],['L','長さ L','m']],
+    solve:{ f1:q=>q.v/(2*q.L), v:q=>2*q.L*q.f1, L:q=>q.v/(2*q.f1) } },
+  { id:'cser', tab:'コンデンサー直列', name:'コンデンサーの直列合成', eq:'1/C = 1/C₁ + 1/C₂', note:'',
+    vars:[['C','合成容量 C','F'],['C1','容量 C₁','F'],['C2','容量 C₂','F']],
+    solve:{ C:q=>1/(1/q.C1+1/q.C2), C1:q=>1/(1/q.C-1/q.C2), C2:q=>1/(1/q.C-1/q.C1) } },
+  { id:'cpar', tab:'コンデンサー並列', name:'コンデンサーの並列合成', eq:'C = C₁ + C₂', note:'',
+    vars:[['C','合成容量 C','F'],['C1','容量 C₁','F'],['C2','容量 C₂','F']], solve:sm('C',['C1','C2']) },
+  { id:'ind', tab:'電磁誘導', name:'電磁誘導（導体棒）', eq:'V = vBl', note:'磁束密度 B[T]、長さ l[m]、速さ v[m/s]。',
+    vars:[['V','誘導起電力 V','V'],['v','速さ v','m/s'],['B','磁束密度 B','T'],['l','長さ l','m']], solve:pr('V',['v','B','l']) },
+  { id:'thermo_u', tab:'内部エネルギー', name:'単原子分子理想気体の内部エネルギー', eq:'U = (3/2)nRT', note:'R = 8.31 J/(mol・K)。',
+    vars:[['U','内部エネルギー U','J'],['n','物質量 n','mol'],['T','絶対温度 T','K']],
+    solve:{ U:q=>1.5*q.n*R_GAS*q.T, n:q=>q.U/(1.5*R_GAS*q.T), T:q=>q.U/(1.5*q.n*R_GAS) } },
+  { id:'thermo_1', tab:'熱力学第一法則', name:'熱力学第一法則', eq:'ΔU = Q + W', note:'W は気体が「された」仕事（膨張で外部にした仕事なら負）。',
+    vars:[['dU','内部エネルギー変化 ΔU','J'],['Q','吸収した熱量 Q','J'],['W','された仕事 W','J']], solve:sm('dU',['Q','W']) }
+);
+buildScience();
+function setDomain(d){
+  if(!d) return;
+  $('sc-domain').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === d));
+  $('sc-tabs-chem').hidden = d !== 'chem'; $('sc-tabs-phys').hidden = d !== 'phys';
+  ['chem','phys'].forEach(k => { const bar = $('sc-tabs-' + k); if(bar._sel) bar._sel.hidden = d !== k; });
+}
+$('sc-domain').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const first = SCI[b.dataset.v][0];
+  activatePanel('sc-' + first.id);
+});
+
+/* ====================================================================
+   日常の計算
+==================================================================== */
+RUN['d-discount'] = () => {
+  const price = num('d-disc-price','定価',{min:0}), off = num('d-disc-off','割引率',{min:0}), off2 = num('d-disc-off2','追加割引',{def:0,min:0});
+  if(off > 100 || off2 > 100) throw new Error('割引率は100以下にしてください');
+  const mode = $('d-disc-rnd').value;
+  const pay = rnd(mode, price * (1 - off/100) * (1 - off2/100));
+  const disc = price - pay;
+  const exp = off2 > 0 ? price + '円 から ' + off + '％OFF＋' + off2 + '％OFF' : price + '円 から ' + off + '％OFF';
+  return { mode:'％OFF割引', expr: exp, result: '支払額 ' + yen(pay), big: '支払額 ' + yen(pay),
+    lines: ['割引額 ' + yen(disc) + '（実質 ' + fmt(price > 0 ? disc/price*100 : 0, 5) + '％OFF）', '定価 ' + yen(price)] };
+};
+RUN['d-split'] = () => {
+  const total = num('d-sp-total','合計金額',{min:0}), n = num('d-sp-n','人数',{min:1});
+  if(!Number.isInteger(n)) throw new Error('人数は整数で入力してください');
+  const unit = Number($('d-sp-unit').value);
+  const per = Math.ceil(Number((total / n / unit).toFixed(6))) * unit;
+  const got = per * n, sur = got - total;
+  return { mode:'割り勘', expr: yen(total) + ' ÷ ' + n + '人（' + unit + '円単位で切り上げ）', result: '1人 ' + yen(per), big: '1人 ' + yen(per),
+    lines: ['集まる合計 ' + yen(got), (sur >= 0 ? '余り ' : '不足 ') + yen(Math.abs(sur)), '単純に割ると 1人 ' + fmt(total/n, 8) + '円'] };
+};
+/* 単位変換 */
+const UNITS = {
+  '長さ': { base:'m', u:{ 'mm':0.001,'cm':0.01,'m':1,'km':1000,'inch(インチ)':0.0254,'ft(フィート)':0.3048,'yd(ヤード)':0.9144,'mile(マイル)':1609.344 } },
+  '重さ': { base:'g', u:{ 'mg':0.001,'g':1,'kg':1000,'t(トン)':1e6,'oz(オンス)':28.349523125,'lb(ポンド)':453.59237 } },
+  '面積': { base:'m²', u:{ 'cm²':1e-4,'m²':1,'a(アール)':100,'ha(ヘクタール)':1e4,'km²':1e6,'坪':400/121,'畳(1.62㎡)':1.62,'acre(エーカー)':4046.8564224 } },
+  '体積': { base:'L', u:{ 'mL':0.001,'cc':0.001,'L':1,'m³':1000,'合':0.180391,'升':1.80391,'gal(米ガロン)':3.785411784,'cup(米カップ)':0.2365882365 } },
+  '温度': { temp:true, u:{ '℃':1,'℉':1,'K':1 } },
+  '速度': { base:'m/s', u:{ 'm/s':1,'km/h':1/3.6,'mph':0.44704,'knot(ノット)':1852/3600 } },
+  '時間': { base:'秒', u:{ '秒':1,'分':60,'時間':3600,'日':86400,'週':604800 } },
+  'データ量': { base:'B', u:{ 'B':1,'KB':1024,'MB':1048576,'GB':1073741824,'TB':1099511627776 } },
+  '圧力': { base:'Pa', u:{ 'Pa':1,'hPa':100,'kPa':1000,'atm':101325,'mmHg':133.322,'bar':100000 } }
+};
+(() => {
+  const cat = $('d-un-cat'), from = $('d-un-from'), to = $('d-un-to');
+  Object.keys(UNITS).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = k; cat.appendChild(o); });
+  function fill(){
+    const names = Object.keys(UNITS[cat.value].u);
+    [from, to].forEach(sel => { sel.textContent = ''; names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }); });
+    from.selectedIndex = names.length > 3 ? 1 : 0;
+    to.selectedIndex = names.length > 3 ? 2 : 1;
+  }
+  cat.addEventListener('change', fill); fill();
+  $('d-un-swap').addEventListener('click', () => { const t = from.value; from.value = to.value; to.value = t; });
+})();
+function toCelsius(v, u){ return u === '℃' ? v : u === '℉' ? (v - 32) * 5/9 : v - 273.15; }
+function fromCelsius(c, u){ return u === '℃' ? c : u === '℉' ? c * 9/5 + 32 : c + 273.15; }
+RUN['d-unit'] = () => {
+  const cat = $('d-un-cat').value, def = UNITS[cat], from = $('d-un-from').value, to = $('d-un-to').value;
+  const raw = $('d-un-val').value.trim();
+  if(raw === '') throw new Error('数値を入力してください');
+  const v = Number(raw.replace(/[,，]/g,'')); if(!isFinite(v)) throw new Error('数値で入力してください');
+  let r;
+  if(def.temp){
+    const c = toCelsius(v, from);
+    if(c < -273.15 - 1e-9) throw new Error('絶対零度(−273.15℃)より低い温度は計算できません');
+    r = fromCelsius(c, to);
+  } else r = v * def.u[from] / def.u[to];
+  const res = fmt(r, 10) + ' ' + to;
+  return { mode:'単位変換（' + cat + '）', expr: fmt(v) + ' ' + from + ' → ' + to, result: res, big: res,
+    lines: [fmt(v) + ' ' + from + ' = ' + res, def.base ? '（基準：1 ' + from + ' = ' + fmt(def.u[from], 8) + ' ' + def.base + '）' : ''].filter(Boolean) };
+};
+/* 時間・シフト */
+let lastShift = null;
+function hm(min){ return Math.floor(min/60) + '時間' + String(min % 60).padStart(2,'0') + '分'; }
+function parseTime(id, label){
+  const v = $(id).value; if(!/^\d{1,2}:\d{2}$/.test(v)) throw new Error(label + 'を入力してください');
+  const a = v.split(':'); return Number(a[0])*60 + Number(a[1]);
+}
+RUN['d-shift'] = () => {
+  const s = parseTime('d-sh-start','開始時刻'), e = parseTime('d-sh-end','終了時刻');
+  const br = num('d-sh-break','休憩',{def:0,min:0});
+  const span = (e - s + 1440) % 1440;
+  if(span === 0) throw new Error('開始と終了が同じ時刻です（24時間勤務は日付をまたぐ形で2回に分けて計算してください）');
+  const work = span - br;
+  if(work < 0) throw new Error('休憩が拘束時間より長くなっています');
+  let night = 0;
+  for(let i = 0; i < span; i++){ const m = (s + i) % 1440; if(m >= 1320 || m < 300) night++; }
+  night = Math.min(night, work);
+  lastShift = { work, night };
+  const over = e <= s;
+  const pad = m => String(Math.floor(m/60)%24).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+  return { mode:'時間・シフト', expr: pad(s) + '〜' + pad(e) + (over ? '(翌)' : '') + '　休憩' + br + '分', result: '実働 ' + hm(work), big: '実働 ' + hm(work),
+    lines: ['拘束時間 ' + hm(span) + (over ? '（日またぎ）' : ''), '休憩 ' + br + '分', '実働（小数） ' + fmt(work/60, 6) + ' 時間', '深夜(22〜5時)の時間 ' + hm(night)] };
+};
+$('d-sh-send').addEventListener('click', () => {
+  runPanel('d-shift', false);
+  if(!lastShift) return;
+  $('d-wg-h').value = Math.floor(lastShift.work/60); $('d-wg-m').value = lastShift.work % 60; $('d-wg-night').value = lastShift.night;
+  activatePanel('d-wage'); toast('実働時間を時給計算へ取り込みました');
+});
+RUN['d-wage'] = () => {
+  const rate = num('d-wg-rate','時給',{min:0}), h = num('d-wg-h','時間',{def:0,min:0}), m = num('d-wg-m','分',{def:0,min:0});
+  const night = num('d-wg-night','深夜',{def:0,min:0}), days = num('d-wg-days','勤務日数',{def:1,min:0}), tr = num('d-wg-trans','交通費',{def:0,min:0});
+  const total = h*60 + m; if(total <= 0) throw new Error('勤務時間を入力してください');
+  if(night > total) throw new Error('深夜の時間が勤務時間を超えています');
+  const base = rate * total/60, nt = rate * 0.25 * night/60;
+  const day = Math.floor(Number((base + nt).toFixed(6)));
+  const sum = day * days + tr * days;
+  return { mode:'時給計算', expr: '時給' + yen(rate) + ' × ' + hm(total) + (night ? '（深夜' + night + '分）' : '') + ' × ' + days + '日', result: '合計 ' + yen(sum), big: '合計 ' + yen(sum),
+    lines: ['1日の給与 ' + yen(day) + (night ? '（深夜割増 ' + yen(Math.floor(nt)) + ' 含む）' : ''), '交通費 ' + yen(tr * days), '給与のみ ' + yen(day * days)] };
+};
+RUN['d-tax'] = () => {
+  const amt = num('d-tx-amt','金額',{min:0}), r = Number($('d-tx-rate').value) / 100, dir = $('d-tx-dir').value, mode = $('d-tx-rnd').value;
+  let a, b, desc;
+  if(dir === 'in'){ b = rnd(mode, amt * (1 + r)); a = b - amt; desc = '税抜 ' + yen(amt) + ' → 税込'; }
+  else { b = rnd(mode, amt / (1 + r)); a = amt - b; desc = '税込 ' + yen(amt) + ' → 税抜'; }
+  const res = (dir === 'in' ? '税込 ' : '税抜 ') + yen(b);
+  return { mode:'税込・税抜', expr: desc + '（' + Math.round(r*100) + '％）', result: res, big: res, lines: ['消費税額 ' + yen(a), '税率 ' + Math.round(r*100) + '％'] };
+};
+$('d-dy-base').value = todayStr();
+$('d-dy-today').addEventListener('click', () => { $('d-dy-base').value = todayStr(); });
+function ymd(id, label){
+  const v = $(id).value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error(label + 'を入力してください');
+  const a = v.split('-').map(Number); return Date.UTC(a[0], a[1]-1, a[2]);
+}
+RUN['d-days'] = () => {
+  const b = ymd('d-dy-base','起点日'), t = ymd('d-dy-target','指定日');
+  const d = Math.round((t - b) / 86400000), ad = Math.abs(d);
+  const wd = ['日','月','火','水','木','金','土'][new Date(t).getUTCDay()];
+  const big = d > 0 ? 'あと ' + d + ' 日' : d === 0 ? '同じ日です' : Math.abs(d) + ' 日前（過ぎています）';
+  const lines = ['指定日は ' + wd + '曜日', ad + '日 ＝ ' + Math.floor(ad/7) + '週間と' + (ad % 7) + '日'];
+  if(ad >= 30) lines.push('約 ' + fmt(ad/30.4375, 4) + ' ヶ月');
+  return { mode:'あと何日？', expr: $('d-dy-base').value + ' → ' + $('d-dy-target').value, result: big, big, lines };
+};
+RUN['d-point'] = () => {
+  const price = num('d-pt-price','支払額',{min:0}), rate = num('d-pt-rate','還元率',{min:0}), cp = num('d-pt-coupon','クーポン値引',{def:0,min:0});
+  if(cp > price) throw new Error('クーポン値引が支払額を超えています');
+  const pay = price - cp, pt = Math.floor(Number((pay * rate/100).toFixed(6))), real = pay - pt;
+  const eff = price > 0 ? (price - real)/price*100 : 0;
+  return { mode:'ポイント還元', expr: yen(price) + '（還元' + rate + '％' + (cp ? '・クーポン' + yen(cp) : '') + '）', result: '実質 ' + yen(real), big: '実質 ' + yen(real),
+    lines: ['実際の支払額 ' + yen(pay), '付与ポイント ' + pt.toLocaleString('ja-JP') + ' pt', '実質の値引率 ' + fmt(eff, 4) + '％'] };
+};
+
+$('er-year').addEventListener('input', () => { $('er-gengo').value = ''; $('er-gyear').value = ''; });
+$('er-gengo').addEventListener('change', () => { if($('er-gengo').value) $('er-year').value = ''; });
+$('er-gyear').addEventListener('input', () => { if($('er-gyear').value.trim()) $('er-year').value = ''; });
+RUN['d-era'] = () => {
+  const gengo = $('er-gengo').value, gy = $('er-gyear').value.trim(), yrRaw = $('er-year').value.trim();
+  const ERAS = [['令和',2019],['平成',1989],['昭和',1926],['大正',1912],['明治',1868]];
+  let y;
+  if(gengo && gy !== ''){
+    const n = Number(gy); if(!Number.isInteger(n) || n < 1) throw new Error('和暦の年は1以上の整数にしてください');
+    y = ERAS.find(e => e[0] === gengo)[1] + n - 1;
+    $('er-year').value = y;
+  } else if(yrRaw !== ''){
+    y = Number(yrRaw); if(!Number.isInteger(y) || y < 1868 || y > 2150) throw new Error('西暦は 1868〜2150 の整数で入力してください');
+  } else throw new Error('西暦または和暦を入力してください');
+  const e = ERAS.find(x => y >= x[1]);
+  const w = e ? e[0] + (y - e[1] + 1 === 1 ? '元' : (y - e[1] + 1)) + '年' : '明治以前';
+  const eto = ['申','酉','戌','亥','子','丑','寅','卯','辰','巳','午','未'][y % 12];
+  const nowY = new Date().getFullYear(), age = nowY - y;
+  const big = y + '年 ＝ ' + w;
+  const ageLine = age > 0 ? nowY + '年の満年齢: ' + age + '歳（誕生日前の場合 ' + (age - 1) + '歳）' : age === 0 ? nowY + '年生まれ（0歳）' : '未来の年です（あと' + (-age) + '年）';
+  return { mode:'和暦・年齢', expr: big, result: age >= 0 ? '年齢 ' + age + '歳' : w, big,
+    lines: ['干支: ' + eto + '年', ageLine] };
+};
+
+RUN['d-split2'] = () => {
+  const tot = num('sp2-total','合計金額',{min:0});
+  const nh = num('sp2-nh','多めの人数',{def:0,min:0}), rh = num('sp2-rh','多めの倍率',{def:1.5,min:0});
+  const nm = num('sp2-nm','普通の人数',{def:0,min:0});
+  const nl = num('sp2-nl','少なめの人数',{def:0,min:0}), rl = num('sp2-rl','少なめの倍率',{def:0.7,min:0});
+  const w = nh*rh + nm*1 + nl*rl; if(w <= 0) throw new Error('人数と倍率を確認してください');
+  const unit = tot / w;
+  const c100 = v => Math.ceil(Number((v / 100).toFixed(6))) * 100;
+  const ph = c100(unit * rh), pm = c100(unit), pl = c100(unit * rl);
+  const got = ph*nh + pm*nm + pl*nl;
+  const big = '普通 ' + yen(pm);
+  return { mode:'傾斜割り勘', expr: yen(tot) + '（多' + nh + '/普' + nm + '/少' + nl + '）', result: big, big,
+    lines: ['多め(' + rh + '倍): ' + yen(ph) + ' × ' + nh + '人', '普通(1.0倍): ' + yen(pm) + ' × ' + nm + '人', '少なめ(' + rl + '倍): ' + yen(pl) + ' × ' + nl + '人',
+      '集まる合計: ' + yen(got) + '（余り ' + yen(got - tot) + '）'] };
+};
+
+RUN['d-gas'] = () => {
+  const d = num('gs-dist','走行距離',{min:0}), k = num('gs-km','燃費',{min:0.1}), p = num('gs-price','単価',{min:0}), n = num('gs-n','乗車人数',{min:1});
+  const lit = d / k, cost = Math.round(lit * p), per = Math.ceil(cost / n);
+  return { mode:'ガソリン代', expr: d + 'km / 燃費' + k + 'km/L / ' + p + '円/L', result: yen(cost), big: '合計 ' + yen(cost),
+    lines: ['使用燃料: 約 ' + fmt(lit, 4) + ' L', n > 1 ? '1人あたり（' + n + '人）: ' + yen(per) : ''] .filter(Boolean) };
+};
+
+RUN['d-recipe'] = () => {
+  const from = num('rc-from','元の人数',{min:0.1}), to = num('rc-to','作りたい人数',{min:0.1});
+  const rawList = $('rc-list').value;
+  if(rawList.length > 5000) throw new Error('材料リストが長すぎます（5000文字以内にしてください）');
+  const ratio = to / from, lines = rawList.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length) throw new Error('材料リストを入力してください');
+  if(lines.length > 100) throw new Error('材料は100行以内にしてください');
+  const out = lines.map(l => l.replace(/(\d+(?:\.\d+)?)/g, m => fmt(Number(m) * ratio, 4)));
+  return { mode:'料理分量', expr: from + '人分 → ' + to + '人分（' + fmt(ratio, 4) + '倍）', result: out.length + '件換算', big: fmt(ratio, 4) + ' 倍', lines: out };
+};
+
+RUN['d-compound'] = () => {
+  const init = num('cp-init','初期元本',{def:0,min:0}), mon = num('cp-mon','毎月積立額',{def:0,min:0});
+  const rate = num('cp-rate','想定年利',{min:0}) / 100 / 12, yrs = num('cp-years','積立期間',{min:1});
+  if(!Number.isInteger(yrs) || yrs > 100) throw new Error('期間は1〜100年の整数にしてください');
+  const m = yrs * 12;
+  let total = init;
+  for(let i = 0; i < m; i++) total = total * (1 + rate) + mon;
+  total = Math.round(total);
+  const principal = Math.round(init + mon * m), profit = total - principal;
+  return { mode:'複利・積立', expr: '元本' + yen(init) + '＋毎月' + yen(mon) + '（年利' + fmt(rate*1200, 4) + '％・' + yrs + '年）',
+    result: '最終 ' + yen(total), big: '最終資産 ' + yen(total),
+    lines: ['元本合計: ' + yen(principal), '運用益: +' + yen(profit) + '（' + fmt(principal > 0 ? profit/principal*100 : 0, 4) + '％）'] };
+};
+
+/* ====================================================================
+   履歴画面
+==================================================================== */
+function renderHistory(){
+  const sel = $('h-filter'); const cur = sel.value || 'all';
+  const modes = Array.from(new Set(HIST.map(h => h.mode)));
+  sel.textContent = '';
+  const o0 = document.createElement('option'); o0.value = 'all'; o0.textContent = 'すべて（' + HIST.length + '件）'; sel.appendChild(o0);
+  modes.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+  sel.value = modes.indexOf(cur) >= 0 ? cur : 'all';
+  const list = $('h-list'); list.textContent = '';
+  const items = HIST.filter(h => sel.value === 'all' || h.mode === sel.value);
+  if(!items.length){ const d = document.createElement('div'); d.className = 'empty'; d.textContent = 'まだ履歴がありません'; list.appendChild(d); return; }
+  items.forEach(h => {
+    const it = document.createElement('div'); it.className = 'hitem';
+    const main = document.createElement('button'); main.className = 'hmain'; main.type = 'button';
+    const m = document.createElement('div'); m.className = 'hmode'; m.textContent = h.mode;
+    const e = document.createElement('div'); e.className = 'hexp'; e.textContent = h.expr;
+    const r = document.createElement('div'); r.className = 'hres'; r.textContent = (h.restore && h.restore.calc ? '= ' : '') + h.result;
+    const t = document.createElement('div'); t.className = 'htime'; t.textContent = new Date(h.t).toLocaleString('ja-JP');
+    [m,e,r,t].forEach(x => main.appendChild(x));
+    main.addEventListener('click', () => restoreHistory(h));
+    const side = document.createElement('div'); side.className = 'hside';
+    if(h.restore && h.restore.calc){
+      const a = document.createElement('button'); a.type = 'button'; a.textContent = 'Ansに'; a.addEventListener('click', () => {
+        try{ const v = Engine.evaluate(h.restore.expr, { deg: h.restore.calc === 'sci' ? sciDeg : false, ans: ANS }); if(isFinite(v)){ setAns(v); toast('Ans に ' + fmt(v) + ' をセットしました'); } }catch(err){ toast('セットできませんでした'); }
+      }); side.appendChild(a);
+    }
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = '削除'; del.addEventListener('click', () => {
+      HIST = HIST.filter(x => x.id !== h.id); LS.set(HKEY, HIST); renderHistory();
+    });
+    side.appendChild(del);
+    it.appendChild(main); it.appendChild(side); list.appendChild(it);
+  });
+}
+$('h-filter').addEventListener('change', renderHistory);
+$('h-clear').addEventListener('click', () => {
+  if(!HIST.length) return;
+  if(confirm('履歴をすべて削除します。よろしいですか？')){ HIST = []; LS.set(HKEY, HIST); renderHistory(); toast('履歴を削除しました'); }
+});
+
+/* タブ → プルダウン化（スマホで場所を取らない）＋理科の公式検索 */
+const CATS = {
+  molm:'物質量・濃度', molg:'物質量・濃度', moln:'物質量・濃度', conc:'物質量・濃度', wpct:'物質量・濃度', c10:'物質量・濃度', dil:'物質量・濃度', dens:'物質量・濃度',
+  gas:'気体', boyle:'気体', pp:'気体',
+  ph:'酸・塩基・pH', poh:'酸・塩基・pH', acid:'酸・塩基・pH', weak:'酸・塩基・pH', neut:'酸・塩基・pH',
+  heat:'熱・溶液・電気化学', rxn:'熱・溶液・電気化学', hess:'熱・溶液・電気化学', bp:'熱・溶液・電気化学', osm:'熱・溶液・電気化学', elec:'熱・溶液・電気化学',
+  spd:'運動（速さ・加速度）', eq1:'運動（速さ・加速度）', eq2:'運動（速さ・加速度）', eq3:'運動（速さ・加速度）', ff1:'運動（速さ・加速度）', ff2:'運動（速さ・加速度）',
+  fma:'力・エネルギー', work:'力・エネルギー', ke:'力・エネルギー', pe:'力・エネルギー', mom:'力・エネルギー', imp:'力・エネルギー', circ:'力・エネルギー', cent:'力・エネルギー',
+  grav:'力・エネルギー', hook:'力・エネルギー', elas:'力・エネルギー', fric:'力・エネルギー', prs:'力・エネルギー', buoy:'力・エネルギー', pwr:'力・エネルギー',
+  spr:'振動・波・光', pend:'振動・波・光', wave:'振動・波・光', per:'振動・波・光', dop:'振動・波・光', res_op:'振動・波・光', refr:'振動・波・光', lens:'振動・波・光',
+  qh:'熱', thermo_u:'熱', thermo_1:'熱',
+  ohm:'電気・磁気', pow:'電気・磁気', rser:'電気・磁気', rpar:'電気・磁気', rho:'電気・磁気', joule:'電気・磁気', wh:'電気・磁気',
+  cap:'電気・磁気', cser:'電気・磁気', cpar:'電気・磁気', coul:'電気・磁気', ind:'電気・磁気'
+};
+function buildPickers(){
+  const byId = {};
+  Object.keys(SCI).forEach(d => SCI[d].forEach(f => { byId['sc-' + f.id] = f; }));
+  document.querySelectorAll('.tabs[data-group]').forEach(bar => {
+    const sel = document.createElement('select');
+    sel.className = 'picker'; sel.dataset.group = bar.dataset.group; sel.setAttribute('aria-label', '機能を選ぶ');
+    const groups = {};
+    bar.querySelectorAll('button[data-target]').forEach(b => {
+      const f = byId[b.dataset.target];
+      const o = document.createElement('option'); o.value = b.dataset.target; o.textContent = f ? f.name : b.textContent;
+      if(f){
+        const cat = CATS[f.id] || 'その他';
+        if(!groups[cat]){ const g = document.createElement('optgroup'); g.label = cat; groups[cat] = g; sel.appendChild(g); }
+        groups[cat].appendChild(o);
+      } else sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => activatePanel(sel.value));
+    bar.parentNode.insertBefore(sel, bar);
+    bar.classList.add('tabs-hidden'); bar._sel = sel; sel.hidden = bar.hidden;
+    const act = bar.querySelector('button.active'); if(act) sel.value = act.dataset.target;
+  });
+  const inp = $('sc-search'), box = $('sc-results');
+  inp.addEventListener('input', () => {
+    const terms = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    box.textContent = '';
+    if(!terms.length){ box.hidden = true; return; }
+    const hits = [];
+    Object.keys(SCI).forEach(d => SCI[d].forEach(f => {
+      const hay = (f.name + ' ' + f.tab + ' ' + f.eq + ' ' + f.note + ' ' + f.vars.map(v => v[1]).join(' ') + ' ' + (d === 'chem' ? '化学' : '物理') + ' ' + (CATS[f.id] || '')).toLowerCase();
+      if(terms.every(t => hay.indexOf(t) >= 0)) hits.push([d, f]);
+    }));
+    box.hidden = false;
+    if(!hits.length){ const e = document.createElement('div'); e.className = 'empty'; e.style.padding = '12px 0'; e.textContent = '見つかりませんでした'; box.appendChild(e); return; }
+    hits.slice(0, 20).forEach(h => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sres';
+      const t = document.createElement('b'); t.textContent = (h[0] === 'chem' ? '⚗️ ' : '⚡ ') + h[1].name;
+      const s = document.createElement('span'); s.textContent = h[1].eq;
+      b.appendChild(t); b.appendChild(s);
+      b.addEventListener('click', () => { inp.value = ''; box.hidden = true; box.textContent = ''; activatePanel('sc-' + h[1].id); window.scrollTo(0, 0); });
+      box.appendChild(b);
+    });
+  });
+}
+buildPickers();
+
+/* 起動 */
+(() => {
+  const EXPR_KEYS = [
+    ['x','x'],['x²','^2'],['x³','^3'],['xⁿ','^'],['(',')'],['/','/'],
+    ['√','√('],['sin','sin('],['cos','cos('],['tan','tan('],['log','log('],['ln','ln('],
+    ['|x|','abs('],['π','π'],['e','e'],['×10ⁿ','e'],['⌫','#bk','qac']
+  ];
+  function insertTo(el, txt){
+    if(!el) return;
+    const s = el.selectionStart !== null ? el.selectionStart : el.value.length;
+    const e = el.selectionEnd !== null ? el.selectionEnd : el.value.length;
+    if(txt === '#bk'){
+      if(s !== e) el.value = el.value.slice(0, s) + el.value.slice(e);
+      else if(s > 0){ el.value = el.value.slice(0, s - 1) + el.value.slice(e); el.setSelectionRange(s - 1, s - 1); }
+    } else {
+      el.value = el.value.slice(0, s) + txt + el.value.slice(e);
+      const pos = s + txt.length;
+      el.focus(); el.setSelectionRange(pos, pos);
+      return;
+    }
+    el.focus();
+  }
+  document.querySelectorAll('.qkeys[data-qfor]').forEach(bar => {
+    const ids = bar.dataset.qfor.split(',');
+    let last = $(ids[0]);
+    ids.forEach(id => $(id).addEventListener('focus', () => { last = $(id); }));
+    EXPR_KEYS.forEach(k => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = k[0];
+      if(k[2]) b.className = k[2];
+      b.addEventListener('click', () => insertTo(last || $(ids[0]), k[1]));
+      bar.appendChild(b);
+    });
+  });
+  const scBar = $('sc-qkeys');
+  let lastSci = null;
+  $('sc-panels').addEventListener('focusin', e => { if(e.target.tagName === 'INPUT') lastSci = e.target; });
+  [['×10ⁿ (e)','e'],['×10⁻ⁿ (e-)','e-'],['−','-'],['.','.'],['⌫','#bk','qac']].forEach(k => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = k[0];
+    if(k[2]) b.className = k[2];
+    b.addEventListener('click', () => {
+      if(!lastSci || !lastSci.closest('.panel') || lastSci.closest('.panel').hidden){ const vis = document.querySelector('#sc-panels .panel:not([hidden]) input'); if(vis) lastSci = vis; }
+      insertTo(lastSci, k[1]);
+    });
+    scBar.appendChild(b);
+  });
+})();
+showScreen(location.hash.replace('#','') || 'title');
+</script>
+</body>
+</html>

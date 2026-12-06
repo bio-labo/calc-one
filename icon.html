@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ALL CALC 公式アプリアイコン高画質保存</title>
+<style>
+  :root {
+    --primary: #38bdf8;
+    --bg-dark: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.82);
+    --border: rgba(255, 255, 255, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "BIZ UDPGothic", sans-serif;
+    background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.18), transparent 45%),
+                #0f172a;
+    color: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: white;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+
+  p.desc {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .mode-tabs {
+    display: flex;
+    width: 100%;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 9px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+  }
+
+  .icon-wrapper {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 8px 0;
+    filter: drop-shadow(0 14px 30px rgba(56, 189, 248, 0.32));
+  }
+
+  #iconPreview {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 48px;
+    object-fit: cover;
+  }
+
+  .spec-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 3px 10px;
+    border-radius: 8px;
+  }
+
+  .btn-save {
+    width: 100%;
+    background: linear-gradient(135deg, #0284c7 0%, #3b82f6 50%, #6366f1 100%);
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 900;
+    padding: 14px 20px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn-save:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+
+  .hint-box {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    line-height: 1.5;
+    text-align: left;
+    width: 100%;
+  }
+
+  .back-link {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    text-decoration: none;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .back-link:hover { color: #7dd3fc; }
+
+  #renderCanvas { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <span class="badge">ALL CALC ASSETS</span>
+  <h1>ALL CALC<br>公式アプリアイコン</h1>
+  <p class="desc">A・B・Cの3案を切り替えて比較＆保存できます</p>
+
+  <div class="mode-tabs">
+    <button type="button" id="tabA" class="mode-tab active" onclick="switchDesign('A')">➕ 案A：4則タイル</button>
+    <button type="button" id="tabB" class="mode-tab" onclick="switchDesign('B')">🧮 案B：スマート電卓</button>
+    <button type="button" id="tabC" class="mode-tab" onclick="switchDesign('C')">√ 案C：理系シンボル</button>
+  </div>
+
+  <div id="specTag" class="spec-tag">➕ 案A（2×2 四則演算ネオンタイル）1024 × 1024 px</div>
+
+  <div class="icon-wrapper">
+    <!-- JS無効環境向けベクターSVGフォールバック -->
+    <svg id="iconSvgPreview" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" style="border-radius:48px; display:block;">
+      <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#0f172a"/>
+          <stop offset="100%" stop-color="#1e1b4b"/>
+        </linearGradient>
+      </defs>
+      <rect width="1024" height="1024" rx="224" ry="224" fill="url(#bgGrad)"/>
+      <rect x="210" y="210" width="280" height="280" rx="56" fill="#38bdf8"/>
+      <rect x="534" y="210" width="280" height="280" rx="56" fill="#6366f1"/>
+      <rect x="210" y="534" width="280" height="280" rx="56" fill="#34d399"/>
+      <rect x="534" y="534" width="280" height="280" rx="56" fill="#fb923c"/>
+    </svg>
+    <img id="iconPreview" style="display:none;" alt="ALL CALC 公式アイコン">
+  </div>
+
+  <a id="downloadBtn" class="btn-save" download="all-calc-icon-A-1024x1024.png">
+    <span>📥</span> 写真（PNG）に保存する
+  </a>
+
+  <div class="hint-box">
+    💡 <strong>保存方法：</strong><br>
+    ・上のタブで「案A」「案B」「案C」を切り替えて比較できます。<br>
+    ・ボタンを押すと表示中のデザインが1024×1024高画質PNGで保存されます。
+  </div>
+
+  <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+    <a href="index.html" class="back-link">⬅️ 計算アプリへ戻る</a>
+  </div>
+</div>
+
+<canvas id="renderCanvas" width="1024" height="1024"></canvas>
+
+<script>
+  let currentDesign = 'A';
+
+  function switchDesign(design) {
+    currentDesign = design;
+    ['A', 'B', 'C'].forEach(d => {
+      document.getElementById('tab' + d).classList.toggle('active', d === design);
+    });
+    const specTag = document.getElementById('specTag');
+    const dlBtn = document.getElementById('downloadBtn');
+    if (design === 'B') {
+      specTag.textContent = '🧮 案B（立体スマート電卓）1024 × 1024 px';
+      dlBtn.download = 'all-calc-icon-B-1024x1024.png';
+    } else if (design === 'C') {
+      specTag.textContent = '√ 案C（理系・関数シンボル）1024 × 1024 px';
+      dlBtn.download = 'all-calc-icon-C-1024x1024.png';
+    } else {
+      specTag.textContent = '➕ 案A（2×2 四則演算ネオンタイル）1024 × 1024 px';
+      dlBtn.download = 'all-calc-icon-A-1024x1024.png';
+    }
+    renderUltraHdIcon();
+  }
+
+  function drawSparkle(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 案A：2×2 四則演算（＋ − × ÷）ネオン電卓タイル
+  function drawDesignA(ctx, W, H) {
+    const bx = 172;
+    const by = 172;
+    const bs = 680;
+
+    // 外枠シャドウ
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 42;
+    ctx.shadowOffsetY = 20;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bs, bs, 96);
+    ctx.fillStyle = '#0b1120';
+    ctx.fill();
+    ctx.restore();
+
+    // ダークガラスベース＋ネオン枠
+    const frameGrad = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+    frameGrad.addColorStop(0.0, '#38bdf8');
+    frameGrad.addColorStop(0.5, '#6366f1');
+    frameGrad.addColorStop(1.0, '#34d399');
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bs, bs, 96);
+    ctx.fillStyle = '#111827';
+    ctx.fill();
+    ctx.strokeStyle = frameGrad;
+    ctx.lineWidth = 14;
+    ctx.stroke();
+
+    const tiles = [
+      { sym: '＋', c1: '#38bdf8', c2: '#0284c7' },
+      { sym: '−', c1: '#818cf8', c2: '#4f46e5' },
+      { sym: '×', c1: '#34d399', c2: '#059669' },
+      { sym: '÷', c1: '#fb923c', c2: '#ea580c' }
+    ];
+
+    const pad = 44;
+    const gap = 32;
+    const ts = (bs - pad * 2 - gap) / 2; // 280
+
+    tiles.forEach((t, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const tx = bx + pad + col * (ts + gap);
+      const ty = by + pad + row * (ts + gap);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 10;
+      const g = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
+      g.addColorStop(0.0, t.c1);
+      g.addColorStop(1.0, t.c2);
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, ts, ts, 52);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+
+      // タイル上部ツヤ
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(tx, ty, ts, ts, 52);
+      ctx.clip();
+      const gloss = ctx.createLinearGradient(0, ty, 0, ty + ts * 0.5);
+      gloss.addColorStop(0.0, 'rgba(255, 255, 255, 0.26)');
+      gloss.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = gloss;
+      ctx.fillRect(tx, ty, ts, ts * 0.5);
+      ctx.restore();
+
+      // 記号描画
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 170px "Segoe UI", "Hiragino Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t.sym, tx + ts / 2, ty + ts / 2 + 6);
+    });
+
+    drawSparkle(ctx, 130, 145, 22, 'rgba(56, 189, 248, 0.9)');
+    drawSparkle(ctx, 895, 880, 24, 'rgba(251, 146, 60, 0.9)');
+  }
+
+  // 案B：立体スマート電卓（液晶画面 × 光る＝キー）
+  function drawDesignB(ctx, W, H) {
+    const cx = 222;
+    const cy = 142;
+    const cw = 580;
+    const ch = 740;
+
+    // 電卓本体ドロップシャドウ
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 22;
+    ctx.beginPath();
+    ctx.roundRect(cx, cy, cw, ch, 84);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+
+    // 電卓本体ボディ
+    const bodyGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    bodyGrad.addColorStop(0.0, '#1e293b');
+    bodyGrad.addColorStop(1.0, '#0f172a');
+    ctx.beginPath();
+    ctx.roundRect(cx, cy, cw, ch, 84);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    const borderGrad = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    borderGrad.addColorStop(0.0, '#38bdf8');
+    borderGrad.addColorStop(1.0, '#6366f1');
+    ctx.strokeStyle = borderGrad;
+    ctx.lineWidth = 14;
+    ctx.stroke();
+
+    // 液晶ディスプレイ
+    const dx = cx + 44;
+    const dy = cy + 48;
+    const dw = cw - 88; // 492
+    const dh = 188;
+    ctx.beginPath();
+    ctx.roundRect(dx, dy, dw, dh, 34);
+    ctx.fillStyle = '#070b14';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // 液晶内の表示（f(x) と 輝く数値）
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '800 42px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('f(x)', dx + 28, dy + 24);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '900 94px "Segoe UI", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('1,024', dx + dw - 28, dy + dh - 22);
+    ctx.restore();
+
+    // キーパッド（3列×3行、右下2マス合体で縦長＝キー）
+    const kx0 = dx;
+    const ky0 = dy + dh + 36;
+    const kgap = 22;
+    const kw = (dw - kgap * 2) / 3; // 約149
+    const kh = 114;
+
+    const normalKeys = [
+      { col: 0, row: 0, sym: '7', bg: '#334155' },
+      { col: 1, row: 0, sym: '8', bg: '#334155' },
+      { col: 2, row: 0, sym: '÷', bg: '#4f46e5' },
+      { col: 0, row: 1, sym: '4', bg: '#334155' },
+      { col: 1, row: 1, sym: '5', bg: '#334155' },
+      { col: 0, row: 2, sym: 'π', bg: '#1e3a8a' },
+      { col: 1, row: 2, sym: '√', bg: '#1e3a8a' }
+    ];
+
+    normalKeys.forEach(k => {
+      const kx = kx0 + k.col * (kw + kgap);
+      const ky = ky0 + k.row * (kh + kgap);
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, kh, 28);
+      ctx.fillStyle = k.bg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 56px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(k.sym, kx + kw / 2, ky + kh / 2 + 2);
+    });
+
+    // 右下の縦長「＝」キー（シアン〜インディゴ発光）
+    const eqX = kx0 + 2 * (kw + kgap);
+    const eqY = ky0 + 1 * (kh + kgap);
+    const eqH = kh * 2 + kgap;
+    ctx.save();
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+    ctx.shadowBlur = 24;
+    const eqGrad = ctx.createLinearGradient(eqX, eqY, eqX + kw, eqY + eqH);
+    eqGrad.addColorStop(0.0, '#38bdf8');
+    eqGrad.addColorStop(1.0, '#6366f1');
+    ctx.beginPath();
+    ctx.roundRect(eqX, eqY, kw, eqH, 32);
+    ctx.fillStyle = eqGrad;
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 84px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('＝', eqX + kw / 2, eqY + eqH / 2 + 2);
+
+    drawSparkle(ctx, 130, 170, 22, 'rgba(56, 189, 248, 0.9)');
+    drawSparkle(ctx, 890, 850, 24, 'rgba(129, 140, 248, 0.9)');
+  }
+
+  // 案C：関数・理科シンボル（√ / π / Σ）× ネオン電卓枠
+  function drawDesignC(ctx, W, H) {
+    const fx = 182;
+    const fy = 182;
+    const fs = 660;
+
+    // 外枠シャドウ
+    ctx.save();
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.42)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 16;
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, fs, fs, 96);
+    ctx.fillStyle = '#0b1120';
+    ctx.fill();
+    ctx.restore();
+
+    // ネオン枠
+    const frameGrad = ctx.createLinearGradient(fx, fy, fx + fs, fy + fs);
+    frameGrad.addColorStop(0.0, '#38bdf8');
+    frameGrad.addColorStop(0.5, '#6366f1');
+    frameGrad.addColorStop(1.0, '#34d399');
+    ctx.beginPath();
+    ctx.roundRect(fx, fy, fs, fs, 96);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = frameGrad;
+    ctx.lineWidth = 20;
+    ctx.stroke();
+
+    // 背景にうっすら方眼グリッド
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(fx + 14, fy + 14, fs - 28, fs - 28, 82);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+    ctx.lineWidth = 4;
+    for (let g = 240; g < 840; g += 80) {
+      ctx.beginPath(); ctx.moveTo(g, fy); ctx.lineTo(g, fy + fs); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(fx, g); ctx.lineTo(fx + fs, g); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 大きく美しいルート記号（√）をベクター描画
+    ctx.save();
+    ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+    ctx.shadowBlur = 24;
+    const rootGrad = ctx.createLinearGradient(250, 310, 770, 700);
+    rootGrad.addColorStop(0.0, '#ffffff');
+    rootGrad.addColorStop(0.6, '#7dd3fc');
+    rootGrad.addColorStop(1.0, '#38bdf8');
+    ctx.strokeStyle = rootGrad;
+    ctx.lineWidth = 44;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(265, 515);
+    ctx.lineTo(325, 485);
+    ctx.lineTo(405, 675);
+    ctx.lineTo(500, 325);
+    ctx.lineTo(755, 325);
+    ctx.stroke();
+    ctx.restore();
+
+    // ルートの中に輝く「π」
+    ctx.save();
+    ctx.shadowColor = 'rgba(99, 102, 241, 0.65)';
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = '#a5b4fc';
+    ctx.font = '900 245px "Georgia", "Times New Roman", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('π', 625, 555);
+    ctx.restore();
+
+    // 左上に小さく浮かぶ理系「f(x)」バッジ
+    ctx.fillStyle = '#34d399';
+    ctx.font = '900 72px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('f(x)', 255, 250);
+
+    drawSparkle(ctx, 130, 145, 22, 'rgba(56, 189, 248, 0.9)');
+    drawSparkle(ctx, 895, 875, 24, 'rgba(52, 211, 153, 0.9)');
+  }
+
+  function renderUltraHdIcon() {
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1024;
+    const H = 1024;
+    const R = 224;
+
+    ctx.save();
+    // 1. 角丸クリッピング
+    ctx.beginPath();
+    ctx.moveTo(R, 0);
+    ctx.lineTo(W - R, 0);
+    ctx.quadraticCurveTo(W, 0, W, R);
+    ctx.lineTo(W, H - R);
+    ctx.quadraticCurveTo(W, H, W - R, H);
+    ctx.lineTo(R, H);
+    ctx.quadraticCurveTo(0, H, 0, H - R);
+    ctx.lineTo(0, R);
+    ctx.quadraticCurveTo(0, 0, R, 0);
+    ctx.closePath();
+    ctx.clip();
+
+    // 2. 背景グラデーション（ディープスレート〜インディゴ）
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#090d16');
+    bgGrad.addColorStop(0.5, '#0f172a');
+    bgGrad.addColorStop(1.0, '#1e1b4b');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3. シアン＆インディゴのネオンオーラ
+    const aura1 = ctx.createRadialGradient(240, 240, 20, 240, 240, 480);
+    aura1.addColorStop(0.0, 'rgba(56, 189, 248, 0.28)');
+    aura1.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+    ctx.fillStyle = aura1;
+    ctx.fillRect(0, 0, W, H);
+
+    const aura2 = ctx.createRadialGradient(780, 780, 20, 780, 780, 480);
+    aura2.addColorStop(0.0, 'rgba(99, 102, 241, 0.30)');
+    aura2.addColorStop(1.0, 'rgba(99, 102, 241, 0.0)');
+    ctx.fillStyle = aura2;
+    ctx.fillRect(0, 0, W, H);
+
+    // 4. 上部光沢グロスハイライト
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.14)');
+    glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad;
+    ctx.fillRect(0, 0, W, H * 0.45);
+
+    // 5. 選択中のデザイン描画
+    if (currentDesign === 'B') {
+      drawDesignB(ctx, W, H);
+    } else if (currentDesign === 'C') {
+      drawDesignC(ctx, W, H);
+    } else {
+      drawDesignA(ctx, W, H);
+    }
+
+    ctx.restore(); // 全体クリップ解除
+
+    // 6. PNG生成 & 反映
+    const pngDataUrl = canvas.toDataURL('image/png', 1.0);
+    const preview = document.getElementById('iconPreview');
+    const svgPreview = document.getElementById('iconSvgPreview');
+    const dlBtn = document.getElementById('downloadBtn');
+
+    if (preview) {
+      preview.src = pngDataUrl;
+      preview.style.display = 'block';
+    }
+    if (svgPreview) {
+      svgPreview.style.display = 'none';
+    }
+    if (dlBtn) {
+      dlBtn.href = pngDataUrl;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', renderUltraHdIcon);
+</script>
+</body>
+</html>

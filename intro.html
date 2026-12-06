@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CALC ONE（カルクワン）公式ポータル ｜ オールインワン計算アプリ</title>
+<meta name="description" content="普通の電卓・関数電卓13機能（グラフ・2次/3次方程式・ベクトル・微積・進数変換）・化学/物理の公式穴埋め計算・日常の計算13機能（割引・割り勘・時給・複利等）がこれ1本に！完全無料・広告ゼロ・オフライン対応。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CALC ONE（カルクワン）公式紹介サイト">
+<meta property="og:description" content="ひとつあれば、ぜんぶ計算できる。電卓・関数・理科・暮らしの計算をこれ1本で。">
+<meta name="theme-color" content="#0f172a">
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-card: rgba(30, 41, 59, 0.86);
+    --border-color: rgba(56, 189, 248, 0.3);
+    --cyan: #38bdf8;
+    --indigo: #6366f1;
+    --emerald: #34d399;
+    --orange: #fb923c;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Meiryo", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.65;
+    overflow-x: hidden;
+    position: relative;
+    background-image:
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 82% 45%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(52, 211, 153, 0.12) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 🌟 ナビバー */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .nav-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 10px; }
+
+  .btn-back-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .btn-back-portal:hover { background: rgba(56, 189, 248, 0.25); color: #fff; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 900;
+    font-size: 1.05rem;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    object-fit: cover;
+  }
+
+  .brand-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #f8fafc 0%, #38bdf8 55%, #a5b4fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: #fff; }
+
+  .btn-nav-play {
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    color: #fff !important;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 900 !important;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    text-decoration: none;
+  }
+
+  .mobile-quick-nav {
+    display: none;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 20px 10px;
+    border-top: 1px solid rgba(56, 189, 248, 0.14);
+    scrollbar-width: none;
+  }
+  .mobile-quick-nav::-webkit-scrollbar { display: none; }
+  .mobile-quick-nav a {
+    flex-shrink: 0;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  /* 🚀 ヒーロー */
+  .hero { padding: 56px 0 64px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 44px;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #7dd3fc;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3.25rem);
+    font-weight: 900;
+    line-height: 1.18;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 .hl {
+    background: linear-gradient(90deg, #38bdf8, #a5b4fc, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 1.02rem;
+    color: var(--text-secondary);
+    margin-bottom: 26px;
+    max-width: 560px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    transition: transform 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.96rem;
+    padding: 14px 22px;
+    border-radius: 14px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: rgba(30, 41, 59, 0.82);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .stat-item strong { display: block; font-size: 1.25rem; font-weight: 900; color: var(--cyan); }
+  .stat-item span { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; }
+
+  .hero-visual-card {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 26px;
+    padding: 28px;
+    text-align: center;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+  }
+
+  .hero-icon-big {
+    width: 148px;
+    height: 148px;
+    border-radius: 34px;
+    box-shadow: 0 14px 36px rgba(56, 189, 248, 0.35);
+    margin: 0 auto 18px;
+    display: block;
+  }
+
+  .hero-mini-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .mini-pill {
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  /* 共通セクション */
+  .section-wrap { padding: 54px 0; }
+  .section-head { text-align: center; margin-bottom: 34px; }
+  .section-badge {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: var(--cyan);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: clamp(1.5rem, 3.2vw, 2.2rem); font-weight: 900; margin-bottom: 10px; }
+  .section-desc { color: var(--text-secondary); font-size: 0.94rem; max-width: 680px; margin: 0 auto; }
+
+  /* 📐 4大モード */
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    gap: 18px;
+  }
+  .mode-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    padding: 24px;
+  }
+  .mode-card h3 {
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+    color: #7dd3fc;
+  }
+  .tag-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .tag-pill {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #f1f5f9;
+  }
+  .mode-desc { font-size: 0.86rem; color: var(--text-muted); }
+
+  /* ⚡ お試しミニ計算 */
+  .demo-box {
+    max-width: 620px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 22px;
+    padding: 24px;
+  }
+  .demo-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .demo-row label { font-size: 0.88rem; font-weight: 800; color: var(--text-secondary); min-width: 90px; }
+  .demo-row input {
+    flex: 1;
+    min-width: 120px;
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .demo-result {
+    margin-top: 14px;
+    background: #0f172a;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: 900;
+    color: #34d399;
+    font-size: 1.15rem;
+    text-align: center;
+  }
+
+  /* ⚙️ 快適機能 */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .feat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .feat-card h4 { font-size: 1.02rem; font-weight: 900; margin-bottom: 6px; color: #a5b4fc; }
+  .feat-card p { font-size: 0.85rem; color: var(--text-secondary); }
+
+  /* ❓ FAQ */
+  .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .faq-q {
+    padding: 16px 20px;
+    font-weight: 800;
+    font-size: 0.96rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .faq-a {
+    display: none;
+    padding: 0 20px 16px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  /* 🏁 下部CTA */
+  .cta-box {
+    background: linear-gradient(135deg, rgba(2, 132, 199, 0.24), rgba(79, 70, 229, 0.24));
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 26px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .cta-box h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 10px; }
+  .cta-box p { color: var(--text-secondary); font-size: 0.94rem; margin-bottom: 22px; }
+
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding: 28px 0 40px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin: 10px 0; }
+  .footer-links a { color: var(--text-secondary); text-decoration: none; font-weight: 700; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .mobile-quick-nav { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <div class="nav-left">
+      <a href="#" onclick="openLogicaPortal(); return false;" class="btn-back-portal">🏠 ポータルへ</a>
+      <a href="#" class="brand">
+        <img id="navCalcIcon" class="brand-icon" alt="CALC ONE">
+        <span class="brand-text">CALC ONE <span class="brand-badge">Ver 1.0</span></span>
+      </a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#modes">4大計算機能</a></li>
+      <li><a href="#demo">お試し％OFF計算</a></li>
+      <li><a href="#features">快適機能</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="index.html" class="btn-nav-play">🧮 今すぐ使う</a></li>
+    </ul>
+  </div>
+  <nav class="mobile-quick-nav" aria-label="クイックナビ">
+    <a href="#modes">📐 4大計算</a>
+    <a href="#demo">⚡ お試し計算</a>
+    <a href="#features">⚙️ 便利機能</a>
+    <a href="#faq">❓ FAQ</a>
+    <a href="index.html">🧮 起動する</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 🚀 ヒーロー -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">🧮 電卓 × 関数・グラフ × 理科公式 × 日常計算</div>
+        <h1>ひとつあれば、<br><span class="hl">ぜんぶ計算できる！</span></h1>
+        <p class="hero-desc">
+          普通の電卓はもちろん、<strong>13種の関数・グラフ計算</strong>、<strong>化学・物理の公式穴埋め計算</strong>、
+          そして割引・割り勘・時給・複利など<strong>13種の日常計算</strong>までがこれ1本に集約！
+          広告ゼロ・完全オフラインで爆速起動するオールインワン計算アプリです。
+        </p>
+        <div class="hero-actions">
+          <a href="index.html" class="btn-primary">🧮 CALC ONE を起動する ➔</a>
+          <a href="#modes" class="btn-secondary">📐 全機能を見る</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item"><strong>13種</strong><span>関数＆グラフ機能</span></div>
+          <div class="stat-item"><strong>13種</strong><span>暮らしの日常計算</span></div>
+          <div class="stat-item"><strong>理・化</strong><span>公式穴埋め＆検索</span></div>
+          <div class="stat-item"><strong>広告0</strong><span>完全無料＆端末保存</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <img id="heroCalcIcon" class="hero-icon-big" alt="CALC ONE アイコン">
+        <h2 style="font-size:1.3rem; font-weight:900; color:#bae6fd;">CALC ONE</h2>
+        <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:6px;">
+          勉強・受験・実験・バイト・買い物まで。<br>毎日の「ちょっと計算したい」を1秒で解決！
+        </p>
+        <div class="hero-mini-pills">
+          <span class="mini-pill">🆓 完全無料</span>
+          <span class="mini-pill">🚫 広告ゼロ</span>
+          <span class="mini-pill">🕘 履歴再利用</span>
+          <span class="mini-pill">📱 PWA対応</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 📐 4大機能 -->
+  <section id="modes" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">ALL-IN-ONE FEATURES</span>
+      <h2 class="section-title">これ1本で完結する 4つの計算スタジオ</h2>
+      <p class="section-desc">日常のちょっとした暗算から、高校数学・大学理科の高度な計算まで迷わず使えます。</p>
+    </div>
+
+    <div class="modes-grid">
+      <div class="mode-card">
+        <h3>🔢 ① 普通の電卓</h3>
+        <div class="tag-pills">
+          <span class="tag-pill">四則演算</span>
+          <span class="tag-pill">Ans再利用</span>
+          <span class="tag-pill">見やすい大画面</span>
+        </div>
+        <p class="mode-desc">シンプルで押しやすい大きなボタン配置。前の答え（Ans）をそのまま次の計算に引き継げます。</p>
+      </div>
+
+      <div class="mode-card">
+        <h3>📐 ② 関数電卓（全13機能）</h3>
+        <div class="tag-pills">
+          <span class="tag-pill">y=f(x) グラフ</span>
+          <span class="tag-pill">2次/3次方程式</span>
+          <span class="tag-pill">連立方程式</span>
+          <span class="tag-pill">ベクトル</span>
+          <span class="tag-pill">微分・積分</span>
+          <span class="tag-pill">数列・順列組合せ</span>
+          <span class="tag-pill">進数変換</span>
+          <span class="tag-pill">底指定log</span>
+        </div>
+        <p class="mode-desc">「2x」のような省略記法やワンタップ式入力バー対応！2次・3次方程式の結果をそのままグラフ描画できます。</p>
+      </div>
+
+      <div class="mode-card">
+        <h3>🧪 ③ 理科（化学 ＆ 物理）</h3>
+        <div class="tag-pills">
+          <span class="tag-pill">⚗️ 化学公式</span>
+          <span class="tag-pill">⚡ 物理公式</span>
+          <span class="tag-pill">🔍 公式検索</span>
+          <span class="tag-pill">×10ⁿ入力バー</span>
+        </div>
+        <p class="mode-desc">オーム・pH・密度・万有引力など公式名で即検索！数値を穴埋めするだけで指数計算まで一発算出。</p>
+      </div>
+
+      <div class="mode-card">
+        <h3>🛒 ④ 日常の計算（全13機能）</h3>
+        <div class="tag-pills">
+          <span class="tag-pill">％OFF</span>
+          <span class="tag-pill">割り勘・傾斜割り勘</span>
+          <span class="tag-pill">税込・税抜</span>
+          <span class="tag-pill">時給・シフト</span>
+          <span class="tag-pill">単位変換</span>
+          <span class="tag-pill">あと何日？</span>
+          <span class="tag-pill">料理分量</span>
+          <span class="tag-pill">複利・積立</span>
+        </div>
+        <p class="mode-desc">買い物・バイト・旅行のガソリン代・レシピの人前スケーリング・積立投資シミュレーションまで網羅！</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⚡ お試し計算 -->
+  <section id="demo" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">TRY QUICK DEMO</span>
+      <h2 class="section-title">割引（％OFF）をサクッとお試し！</h2>
+    </div>
+    <div class="demo-box">
+      <div class="demo-row">
+        <label for="demoPrice">元の値段（円）</label>
+        <input id="demoPrice" type="number" value="2400" oninput="updateDiscountDemo()">
+      </div>
+      <div class="demo-row">
+        <label for="demoOff">割引（％OFF）</label>
+        <input id="demoOff" type="number" value="30" oninput="updateDiscountDemo()">
+      </div>
+      <div class="demo-result" id="demoResult">割引後：1,680円（720円おトク！）</div>
+    </div>
+  </section>
+
+  <!-- ⚙️ 快適機能 -->
+  <section id="features" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">DESIGNED FOR SPEED</span>
+      <h2 class="section-title">毎日使いたくなる安心＆快適設計</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card"><h4>🕘 履歴から1タップ再計算</h4><p>過去の計算履歴をタップするだけで、その計算画面に入力値・式ごとそのまま呼び戻せます。</p></div>
+      <div class="feat-card"><h4>🔒 完全オフライン＆端末保存</h4><p>外部送信やアカウント登録なし。すべての履歴はこの端末のブラウザ内にのみ保存されます。</p></div>
+      <div class="feat-card"><h4>🚫 広告ゼロ・課金ゼロ</h4><p>計算の邪魔になるポップアップ広告は一切なし。テスト勉強中も集中して使えます。</p></div>
+      <div class="feat-card"><h4>📱 ホーム画面追加（PWA）</h4><p>iPhone Safari等で「ホーム画面に追加」すると、公式4色ネオンアイコンでネイティブアプリのように起動！</p></div>
+    </div>
+  </section>
+
+  <!-- ❓ FAQ -->
+  <section id="faq" class="container section-wrap">
+    <div class="section-head">
+      <span class="section-badge">FAQ</span>
+      <h2 class="section-title">よくある質問</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 本当に無料・広告なしで使えますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい、全機能完全無料・広告ゼロです。グラフ描画や化学・物理公式計算も制限なく使えます。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Q. 電波がない場所でも動きますか？</span><span>＋</span></div>
+        <div class="faq-a">A. はい、一度開けばオフライン環境でも軽快に動作し、履歴も端末内に安全に保存されます。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🏁 CTA -->
+  <section class="container section-wrap">
+    <div class="cta-box">
+      <h2>計算のことなら、もう『CALC ONE』だけでOK！</h2>
+      <p>完全無料・登録不要・広告ゼロ。ブラウザから今すぐ使えます。</p>
+      <a href="index.html" class="btn-primary">🧮 CALC ONE を使ってみる ➔</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div style="font-weight:900; color:#f1f5f9;">CALC ONE ｜ オールインワン計算アプリ</div>
+    <div class="footer-links">
+      <a href="#" onclick="openLogicaPortal(); return false;">🏠 ロジカ・ポータルへ</a>
+      <a href="#modes">4大計算機能</a>
+      <a href="#features">快適機能</a>
+      <a href="index.html">アプリを起動</a>
+    </div>
+    <div>&copy; 2026 LOGICA Project. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<script>
+/* 🧮 CALC ONE 公式アイコン生成（icon.html 案A：2×2四則演算ネオンタイル準拠） */
+function createCalcOneIconDataUrl() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.scale(0.5, 0.5);
+  const W = 1024, H = 1024, R = 224;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(R, 0); ctx.lineTo(W - R, 0); ctx.quadraticCurveTo(W, 0, W, R);
+  ctx.lineTo(W, H - R); ctx.quadraticCurveTo(W, H, W - R, H);
+  ctx.lineTo(R, H); ctx.quadraticCurveTo(0, H, 0, H - R);
+  ctx.lineTo(0, R); ctx.quadraticCurveTo(0, 0, R, 0);
+  ctx.closePath(); ctx.clip();
+
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0.0, '#0f172a'); bgGrad.addColorStop(0.55, '#1e293b'); bgGrad.addColorStop(1.0, '#1e1b4b');
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+  const bx = 172, by = 172, bs = 680;
+  const frameGrad = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+  frameGrad.addColorStop(0.0, '#38bdf8'); frameGrad.addColorStop(0.5, '#6366f1'); frameGrad.addColorStop(1.0, '#34d399');
+  ctx.beginPath(); ctx.roundRect(bx, by, bs, bs, 96);
+  ctx.fillStyle = '#111827'; ctx.fill();
+  ctx.strokeStyle = frameGrad; ctx.lineWidth = 14; ctx.stroke();
+
+  const tiles = [
+    { sym: '＋', c1: '#38bdf8', c2: '#0284c7' },
+    { sym: '−', c1: '#818cf8', c2: '#4f46e5' },
+    { sym: '×', c1: '#34d399', c2: '#059669' },
+    { sym: '÷', c1: '#fb923c', c2: '#ea580c' }
+  ];
+  const pad = 44, gap = 32, ts = (bs - pad * 2 - gap) / 2;
+  tiles.forEach((t, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const tx = bx + pad + col * (ts + gap), ty = by + pad + row * (ts + gap);
+    const g = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
+    g.addColorStop(0.0, t.c1); g.addColorStop(1.0, t.c2);
+    ctx.beginPath(); ctx.roundRect(tx, ty, ts, ts, 44);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 170px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t.sym, tx + ts / 2, ty + ts / 2 + 8);
+  });
+
+  ctx.restore();
+  return c.toDataURL('image/png');
+}
+
+function updateDiscountDemo() {
+  const p = Number(document.getElementById('demoPrice').value) || 0;
+  const off = Number(document.getElementById('demoOff').value) || 0;
+  const save = Math.round(p * (off / 100));
+  const after = Math.max(0, p - save);
+  document.getElementById('demoResult').textContent =
+    `割引後：${after.toLocaleString('ja-JP')}円（${save.toLocaleString('ja-JP')}円おトク！）`;
+}
+
+function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+function openLogicaPortal() {
+  const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  window.location.href = isLocal ? '../ロジカ・ポータル/index.html' : 'https://bio-labo.github.io/';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const iconUrl = createCalcOneIconDataUrl();
+  document.getElementById('navCalcIcon').src = iconUrl;
+  document.getElementById('heroCalcIcon').src = iconUrl;
+});
+</script>
+</body>
+</html>
